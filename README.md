@@ -20,15 +20,14 @@ Working Rex client (API revision 31 shapes):
   rows are below the view, and typing or clicking the badge returns to the live bottom.
 - Input: hardware keys through the core's Ghostty key encoder (Android key codes), text
   and IME through a hidden textarea, paste.
+- Selection and copy mode: mouse drag selects cells (double/triple click for words/lines,
+  Shift-click extends, right-click menu), Ctrl+Shift+F10 or 복사 모드 enters keyboard copy
+  mode (arrows/Page/Home/End, Shift extends, Ctrl+A selects all, Ctrl+C copies, Esc leaves).
 - Actions: focus window/block, new tab, split left/right or top/bottom, close pane,
   new session, automatic terminal resize to the pane.
 
-Not ported yet (Android parity work, in rough priority order): text selection and copy
-mode, command palette, activity/notification list, terminal alerts, port forwarding and
-file open, QR pairing, settings, per-pane zoom and gestures, undo close, reconnect/resume
-of data streams. A browser client also cannot carry Android's embedded Tailscale node,
-SSH transport, or APK self-updates; add a Tailscale app or a reachable HTTPS address for
-the network path instead.
+Parity work is tracked as GitHub epics (#1-#10) with leaf issues; the coverage census and
+workarounds for Android-only capabilities are in [docs/parity.md](docs/parity.md).
 
 ## Develop
 
