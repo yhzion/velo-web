@@ -6,68 +6,34 @@
   --border: #2a2a33;
   --surface: #191921;
   --accent: #58c4dc;
+  --danger: #e06c75;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#app {
+  height: 100%;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
-}
-
-main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 32px 16px;
-}
-
-h1 {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
-
-#status {
-  color: var(--muted);
-  margin: 0 0 24px;
-}
-
-label {
-  display: block;
-  margin: 0 0 6px;
-  color: var(--muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-textarea {
-  width: 100%;
-  resize: vertical;
-  background: var(--surface);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px;
-  font: 13px/1.4 ui-monospace, monospace;
-}
-
-.row {
-  display: flex;
-  gap: 8px;
-  margin: 10px 0 24px;
+  font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+  overflow: hidden;
 }
 
 button {
-  background: var(--surface);
+  font: inherit;
   color: var(--fg);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 7px 14px;
-  font: inherit;
+  padding: 4px 8px;
   cursor: pointer;
 }
 
@@ -75,14 +41,314 @@ button:hover {
   border-color: var(--accent);
 }
 
-#screen {
-  margin: 0;
-  min-height: 160px;
-  padding: 12px;
-  background: #0a0a0d;
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: var(--fg);
+  background: #0c0c10;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font: 13px/1.45 ui-monospace, monospace;
-  white-space: pre;
+  padding: 5px 8px;
+}
+
+input:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#app {
+  display: flex;
+}
+
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  min-width: 200px;
+  border-right: 1px solid var(--border);
+  background: #131318;
+  padding: 10px;
+  gap: 8px;
+}
+
+#connect-form {
+  display: flex;
+  gap: 6px;
+}
+
+#address {
+  flex: 1;
+  min-width: 0;
+}
+
+#connection {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#connection.ready {
+  color: #7ec699;
+}
+
+#connection.error {
+  color: var(--danger);
+}
+
+#sessions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+#sessions-head button {
+  padding: 0 6px;
+}
+
+#sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#sessions button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#sessions button.selected {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+#sidebar-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+#remote-address {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px 0;
   overflow-x: auto;
+  min-height: 34px;
+}
+
+#tabs button {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-color: transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+#tabs button.active {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+#toolbar .spacer {
+  flex: 1;
+}
+
+#panes {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+#empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.layer {
+  position: absolute;
+}
+
+.pane-slot {
+  position: absolute;
+  padding: 2px;
+}
+
+.pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.pane.focused {
+  border-color: var(--accent);
+}
+
+.pane-title {
+  height: 21px;
+  line-height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--muted);
+  background: #16161c;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: none;
+}
+
+.pane-canvas {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.pane-ime {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  padding: 0;
+  border: 0;
+  resize: none;
+  pointer-events: none;
+}
+
+.pane-status {
+  display: none;
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  color: var(--danger);
+  font-size: 11px;
+  max-width: 80%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#empty[hidden] {
+  display: none;
+}
+.pane-scroll {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--accent);
+  background: rgba(8, 8, 12, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.pane-scroll[hidden] {
+  display: none;
+}
+
+.pane-canvas {
+  touch-action: none;
+}
+
+.copy-hint {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--fg);
+  background: rgba(20, 40, 48, 0.92);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.copy-hint[hidden],
+.pane-menu[hidden] {
+  display: none;
+}
+
+.pane-menu {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  z-index: 10;
+}
+
+.pane-menu button {
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
 }

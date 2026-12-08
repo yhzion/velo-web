@@ -1,23 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="data:," />
-    <title>velo-web</title>
+    <title>Velo Web</title>
   </head>
   <body>
-    <main>
-      <h1>velo-web</h1>
-      <p id="status" role="status">loading core…</p>
-      <label for="vt">VT input</label>
-      <textarea id="vt" rows="3" spellcheck="false" placeholder="Type escape sequences, then Write"></textarea>
-      <div class="row">
-        <button id="send" type="button">Write</button>
-        <button id="reset" type="button">Reset pane</button>
-      </div>
-      <pre id="screen" aria-live="polite"></pre>
-    </main>
+    <div id="app">
+      <aside id="sidebar">
+        <form id="connect-form" autocomplete="off">
+          <input id="address" name="address" spellcheck="false" placeholder="https://rex.example.ts.net" aria-label="Rex 서버 주소" />
+          <button type="submit" id="connect-button">연결</button>
+        </form>
+        <div id="connection" role="status">연결되지 않음</div>
+        <div id="sessions-head">
+          <span>세션</span>
+          <button type="button" id="new-session" title="새 세션" aria-label="새 세션">+</button>
+        </div>
+        <ul id="sessions"></ul>
+        <div id="sidebar-foot">
+          <span id="remote-address"></span>
+          <button type="button" id="disconnect" hidden>연결 해제</button>
+        </div>
+      </aside>
+      <main id="workspace">
+        <div id="tabs" role="tablist"></div>
+        <div id="toolbar">
+          <button type="button" id="new-tab" title="새 탭">새 탭</button>
+          <button type="button" id="split-h" title="좌우 분할">좌우 분할</button>
+          <button type="button" id="split-v" title="상하 분할">상하 분할</button>
+          <button type="button" id="close-pane" title="패널 닫기">패널 닫기</button>
+          <button type="button" id="copy-mode" title="선택/복사 모드 (Ctrl+Shift+F10)">복사 모드</button>
+          <span class="spacer"></span>
+          <button type="button" id="font-down" title="글자 작게">가-</button>
+          <button type="button" id="font-up" title="글자 크게">가+</button>
+        </div>
+        <div id="panes"></div>
+        <div id="empty" hidden>서버에 연결하고 세션을 고르세요.</div>
+      </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
