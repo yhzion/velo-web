@@ -88,57 +88,155 @@ function parseRexMessage(json: string): RexMessage | null {
 }
 
 const MAX_SNAPSHOT_BYTES = 256 * 1024 * 1024;
+/** Pause before retrying a stream that just ended (a refused RESUME starts over). */
+const QUICK_RETRY_MS = 250;
+/** REJECT reason: this client already holds the block's data connection. */
+const REJECT_BUSY = 0x02;
+
+/** Reconnect delay: 1 s doubling to a 15 s cap. */
+function backoffMs(attempt: number): number {
+  if (attempt >= 4) return 15_000;
+  return Math.min(1_000 * 2 ** attempt, 15_000);
+}
+
+/** Delay after a busy REJECT: capped so the stream resumes soon after the server lets go. */
+function busyBackoffMs(attempt: number): number {
+  return Math.min(backoffMs(attempt), 4_000);
+}
+
+export interface StreamOptions {
+  /**
+   * A fresh data ticket for a new HELLO, used when the resume window has passed or the
+   * server refused a RESUME. Without it a new HELLO re-offers the original ticket.
+   */
+  ticket?(): string | Promise<string>;
+}
 
 export class TerminalStream {
   private ws: WebSocket | null = null;
+  /** WELCOME received on the current connection. */
   private welcomed = false;
+  /** A stream was established at least once; failures after that reconnect. */
+  private everWelcomed = false;
+  /** The current connection sent a RESUME, not a HELLO. */
+  private resumeAttempt = false;
+  /** Latest reconnect token from WELCOME. */
+  private token: Uint8Array | null = null;
+  /** Server's resume window in ms; 0 means a dropped stream is not resumable. */
+  private resumeMs = 0;
   private nonce = 0n;
-  private reconnectToken = '';
   private snapshot = new Uint8Array(64 * 1024);
   private snapshotLen = 0;
-  private readonly framing = new Framing();
+  private framing = new Framing();
   private restored = false;
   private carry = '';
+  private ticket: string;
+  /** Last time the current stream was known alive (WELCOME or data). */
+  private lastAlive = 0;
+  private attempt = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private connectionId = 0;
+  private closed = false;
   /** Stream bytes received so far, for RESUME. */
   consumed = 0;
 
   constructor(
     private readonly pane: Pane,
     private readonly dataUrl: string,
-    private readonly ticket: string,
+    ticket: string,
     private readonly callbacks: StreamCallbacks,
-  ) { }
+    private readonly options?: StreamOptions,
+  ) {
+    this.ticket = ticket;
+  }
 
   start(): void {
+    if (this.closed) return;
+    this.connect();
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.cancelRetry();
+    this.dropCurrent(1000, 'client closed');
+  }
+
+  private connect(): void {
+    this.retryTimer = null;
+    if (this.closed) return;
+    const id = ++this.connectionId;
     const ws = new WebSocket(this.dataUrl, ['rex.data.terminal.v1']);
     this.ws = ws;
+    this.welcomed = false;
+    this.resumeAttempt = false;
     ws.binaryType = 'arraybuffer';
     ws.addEventListener('open', () => {
-      const ticket = decodeTicket(this.ticket);
-      const hello = new Uint8Array(17);
-      hello[0] = 0x01;
-      hello.set(ticket.subarray(0, 16), 1);
-      ws.send(hello);
+      if (id !== this.connectionId || this.closed) return;
+      this.sendHandshake(ws);
     });
     ws.addEventListener('message', (event) => {
+      if (id !== this.connectionId || this.closed) return;
       if (typeof event.data === 'string') return;
       this.receive(new Uint8Array(event.data as ArrayBuffer));
     });
     ws.addEventListener('close', (event) => {
-      if (!this.welcomed) {
-        this.callbacks.onError(new Error(`데이터 연결이 거절되었습니다: ${event.reason || event.code}`));
-      } else {
-        this.callbacks.onEnd(event.reason || `데이터 연결 종료 (${event.code})`);
-      }
+      if (id !== this.connectionId) return;
+      this.ws = null;
+      this.onClose(event.code, event.reason);
     });
     ws.addEventListener('error', () => {
-      if (!this.welcomed) this.callbacks.onError(new Error('데이터 WebSocket 연결에 실패했습니다'));
+      // The close event that follows carries the failure.
     });
   }
 
-  close(): void {
-    this.ws?.close(1000, 'client closed');
-    this.ws = null;
+  /** RESUME inside the server's window, otherwise a new HELLO with a fresh ticket. */
+  private sendHandshake(ws: WebSocket): void {
+    if (this.token !== null && Date.now() - this.lastAlive < this.resumeMs) {
+      const resume = new Uint8Array(25);
+      resume[0] = 0x02;
+      resume.set(this.token, 1);
+      new DataView(resume.buffer).setBigUint64(17, BigInt(this.consumed), true);
+      this.resumeAttempt = true;
+      ws.send(resume);
+      return;
+    }
+    // No resumable stream: the pane gets a fresh snapshot from a new stream.
+    this.token = null;
+    this.resumeAttempt = false;
+    void this.sendHello(ws);
+  }
+
+  private async sendHello(ws: WebSocket): Promise<void> {
+    let ticket = this.ticket;
+    const provider = this.options?.ticket;
+    if (provider) {
+      try {
+        const fresh = await provider();
+        if (typeof fresh === 'string' && fresh.length > 0) {
+          this.ticket = fresh;
+          ticket = fresh;
+        }
+      } catch {
+        // Fall back to the last ticket we had.
+      }
+    }
+    if (this.closed || this.ws !== ws) return;
+    let bytes: Uint8Array;
+    try {
+      bytes = decodeTicket(ticket);
+    } catch {
+      this.fail('데이터 티켓을 해석할 수 없습니다');
+      return;
+    }
+    if (bytes.length < 16) {
+      this.fail('데이터 티켓이 잘렸습니다');
+      return;
+    }
+    const hello = new Uint8Array(17);
+    hello[0] = 0x01;
+    hello.set(bytes.subarray(0, 16), 1);
+    if (ws.readyState === WebSocket.OPEN) ws.send(hello);
   }
 
   private receive(bytes: Uint8Array): void {
@@ -146,7 +244,12 @@ export class TerminalStream {
       this.handshake(bytes);
       return;
     }
+    this.lastAlive = Date.now();
     this.consumed += bytes.length;
+    this.receiveStream(bytes);
+  }
+
+  private receiveStream(bytes: Uint8Array): void {
     if (!this.restored) {
       this.collectSnapshot(bytes);
       return;
@@ -157,27 +260,158 @@ export class TerminalStream {
   private handshake(bytes: Uint8Array): void {
     if (bytes.length < 2) return;
     if (bytes[0] === 0x82) {
-      this.callbacks.onError(new Error(`데이터 핸드셰이크 거절 (사유 0x${bytes[1].toString(16)})`));
-      this.ws?.close();
+      this.onReject(bytes[1]);
       return;
     }
     if (bytes[0] !== 0x81) {
-      this.callbacks.onError(new Error(`알 수 없는 데이터 핸드셰이크 응답 0x${bytes[0].toString(16)}`));
-      this.ws?.close();
+      this.fail(`알 수 없는 데이터 핸드셰이크 응답 0x${bytes[0].toString(16)}`);
       return;
     }
     if (bytes.length < 32) {
-      this.callbacks.onError(new Error('데이터 WELCOME이 잘렸습니다'));
+      this.fail('데이터 WELCOME이 잘렸습니다');
       return;
     }
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    this.reconnectToken = btoa(String.fromCharCode(...bytes.subarray(1, 17)));
-    this.nonce = view.getBigUint64(24, true);
-    this.welcomed = true;
-    if (bytes.length > 32) {
-      this.consumed += bytes.length - 32;
-      this.collectSnapshot(bytes.subarray(32));
+    const token = bytes.slice(1, 17);
+    const resumeMs = view.getUint32(20, true);
+    const nonce = view.getBigUint64(24, true);
+    if (nonce === 0n) {
+      this.fail('데이터 WELCOME에 채널 식별자가 없습니다');
+      return;
     }
+    const resuming = this.resumeAttempt;
+    this.resumeAttempt = false;
+    if (resuming && nonce !== this.nonce) {
+      // Not the stream we were reading: start over with a new HELLO.
+      this.token = null;
+      this.dropCurrent();
+      this.retryBackoff();
+      return;
+    }
+    this.token = token;
+    this.resumeMs = resumeMs;
+    this.welcomed = true;
+    this.everWelcomed = true;
+    this.lastAlive = Date.now();
+    const rest = bytes.subarray(32);
+    if (!resuming) {
+      this.nonce = nonce;
+      this.beginStream();
+      this.consumed = 0;
+    }
+    this.consumed += rest.length;
+    if (rest.length > 0) this.receiveStream(rest);
+  }
+
+  /** A new stream after HELLO: its snapshot replaces what the last one left. */
+  private beginStream(): void {
+    this.snapshotLen = 0;
+    this.framing = new Framing();
+    this.restored = false;
+    this.carry = '';
+  }
+
+  private onReject(reason: number): void {
+    const resuming = this.resumeAttempt;
+    this.resumeAttempt = false;
+    if (resuming) {
+      // A refused RESUME ends that stream: start over with a new ticket at once.
+      this.token = null;
+      this.dropCurrent();
+      this.retrySoon();
+      return;
+    }
+    if (!this.everWelcomed) {
+      this.fail(`데이터 핸드셰이크 거절 (사유 0x${reason.toString(16)})`);
+      return;
+    }
+    this.dropCurrent();
+    if (reason === REJECT_BUSY) {
+      this.retryBusy();
+    } else if (this.options?.ticket) {
+      this.retryBackoff();
+    } else {
+      // Without a ticket provider a new HELLO can only re-offer a spent ticket.
+      this.fail(`데이터 핸드셰이크 거절 (사유 0x${reason.toString(16)})`);
+    }
+  }
+
+  private onClose(code: number, reason: string): void {
+    if (this.closed) return;
+    this.welcomed = false;
+    this.resumeAttempt = false;
+    const established = this.everWelcomed;
+    // Block closed, stream ended, or the block has no terminal data.
+    if (code === 4000 || code === 1008) {
+      this.finish(reason || `데이터 연결 종료 (${code})`);
+      return;
+    }
+    if (!established) {
+      this.fail(reason ? `데이터 연결이 거절되었습니다: ${reason}` : `데이터 연결이 거절되었습니다: ${code}`);
+      return;
+    }
+    if (code === 1000) {
+      this.finish(reason || `데이터 연결 종료 (${code})`);
+      return;
+    }
+    // The server wants a new stream, not a continuation.
+    if (code === 1011 || code === 1013) this.token = null;
+    this.retryBackoff();
+  }
+
+  private retrySoon(): void {
+    this.attempt = 0;
+    this.schedule(QUICK_RETRY_MS);
+  }
+
+  private retryBackoff(): void {
+    const delay = backoffMs(this.attempt);
+    this.attempt = Math.min(this.attempt + 1, 31);
+    this.schedule(delay);
+  }
+
+  private retryBusy(): void {
+    const delay = busyBackoffMs(this.attempt);
+    this.attempt = Math.min(this.attempt + 1, 31);
+    this.schedule(delay);
+  }
+
+  private schedule(delayMs: number): void {
+    if (this.closed || this.retryTimer !== null) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      this.connect();
+    }, delayMs);
+  }
+
+  private cancelRetry(): void {
+    if (this.retryTimer === null) return;
+    clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+  }
+
+  private dropCurrent(code = 1000, reason = ''): void {
+    this.connectionId++;
+    const ws = this.ws;
+    this.ws = null;
+    this.welcomed = false;
+    ws?.close(code, reason);
+  }
+
+  private fail(message: string): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.cancelRetry();
+    this.dropCurrent();
+    this.callbacks.onError(new Error(message));
+  }
+
+  private finish(reason: string): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.cancelRetry();
+    this.dropCurrent();
+    this.callbacks.onEnd(reason);
   }
 
   private collectSnapshot(bytes: Uint8Array): void {
