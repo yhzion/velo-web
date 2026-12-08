@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+  --bg: #101014;
+  --fg: #e6e6ea;
+  --muted: #9a9aa6;
+  --border: #2a2a33;
+  --surface: #191921;
+  --accent: #58c4dc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+#status {
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  font: 13px/1.4 ui-monospace, monospace;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 24px;
+}
+
+button {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+#screen {
+  margin: 0;
+  min-height: 160px;
+  padding: 12px;
+  background: #0a0a0d;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 13px/1.45 ui-monospace, monospace;
+  white-space: pre;
+  overflow-x: auto;
+}

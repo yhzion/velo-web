@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>velo-web</title>
+  </head>
+  <body>
+    <main>
+      <h1>velo-web</h1>
+      <p id="status" role="status">loading core…</p>
+      <label for="vt">VT input</label>
+      <textarea id="vt" rows="3" spellcheck="false" placeholder="Type escape sequences, then Write"></textarea>
+      <div class="row">
+        <button id="send" type="button">Write</button>
+        <button id="reset" type="button">Reset pane</button>
+      </div>
+      <pre id="screen" aria-live="polite"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
