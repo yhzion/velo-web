@@ -665,7 +665,7 @@ async function main() {
       const port = await pickPort(options.devPort);
       devOrigin = `http://127.0.0.1:${port}`;
       console.error(`[e2e] starting the Vite dev server at ${devOrigin}`);
-      devProc = owned('vite', 'npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(port), '--strictPort']);
+      devProc = owned('vite', 'npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock']);
       await waitForHttp(`${devOrigin}/`, 60_000, 'Vite dev server', devProc);
     }
 

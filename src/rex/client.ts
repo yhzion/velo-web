@@ -38,9 +38,19 @@ const LAST_ADDRESS = 'velo-web:address';
 export function savedAddress(): string {
   try {
     return localStorage.getItem(LAST_ADDRESS) ?? '';
+
   } catch {
     return '';
   }
+}
+/** `session.attach` answers with `{ client_id, view }`; older shapes answer with the view itself. */
+function isView(value: View | AttachEnvelope): value is View {
+  return 'revision' in value;
+}
+
+interface AttachEnvelope {
+  client_id?: string;
+  view?: View;
 }
 
 function loadToken(controlUrl: string): string | undefined {
@@ -268,9 +278,12 @@ export class RexClient {
     }
     const control = this.requireControl();
     try {
-      const result = await control.request<View>('session.attach', { session_id: sessionId });
+      const attach = await control.request<View | { client_id?: string; view?: View }>('session.attach', {
+        session_id: sessionId,
+      });
       this.attached.add(sessionId);
-      this.applyView(result);
+      if (isView(attach)) this.applyView(attach);
+      else if (attach.view) this.applyView(attach.view);
     } catch (cause) {
       this.problem = cause instanceof Error ? cause.message : String(cause);
       this.changed();
@@ -480,7 +493,9 @@ export class RexClient {
     const result = await control.request<{ session_id: string }>('session.create', {
       initial_windows: [{ layout: { block: { flavor: 'com.superlogical.terminal.shell' } } }],
     });
-    this.sessions = [...this.sessions, { session_id: result.session_id, label: result.session_id }];
+    if (!this.sessions.some((entry) => entry.session_id === result.session_id)) {
+      this.sessions = [...this.sessions, { session_id: result.session_id, label: result.session_id }];
+    }
     await this.selectSession(result.session_id);
   }
 
