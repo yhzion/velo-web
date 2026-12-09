@@ -26,9 +26,24 @@ Working Rex client (API revision 31 shapes):
 - Actions: focus window/block, new tab, split left/right or top/bottom, close pane,
   new session, automatic terminal resize to the pane.
 
-Parity work is tracked as GitHub epics (#1-#10) with leaf issues; the coverage census and
-workarounds for Android-only capabilities are in [docs/parity.md](docs/parity.md).
+The app shell is wired: saved remotes and QR pairing, settings, Android-shaped sidebar/tabs/
+toolbar, session and window menus, command palette (Ctrl+Shift+P), focus/minimap, activity and
+notification surfaces, prompt replies, key bar, links/find/upload/clear-reset in the pane, PWA
+install/update, and dirty-row terminal rendering (selection is inverted like the Android
+renderer). Velo Android's dark tokens are the design SSoT.
 
+Parity work is tracked as GitHub epics (#1-#11) with leaf issues; the coverage census and
+workarounds for Android-only capabilities are in [docs/parity.md](docs/parity.md), the element
+inventory in `docs/design/elements.md`, and the measured gap matrix in
+`docs/design/gap-matrix.md` (currently 39 match / 1 accepted / 0 mismatch).
+
+## Verify
+
+```sh
+node scripts/e2e/run.mjs                 # 8 CDP cases against a Rex sandbox
+node scripts/visual/element-census.mjs --check   # element gap matrix
+node scripts/visual/compare.mjs shell    # screenshot/token compare (references pending)
+```
 ## Develop
 
 ```sh
