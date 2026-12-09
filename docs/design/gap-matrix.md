@@ -370,11 +370,11 @@ velo-android `native/src/term/Renderer.zig`의 `buildRow`다.
 
 <!-- census:run:start -->
 <!-- 13 token rows, 27 element rows -->
-- 실행: `2026-12-09T01:20:33.441Z` (0.4s)
+- 실행: `2026-12-09T01:22:08.886Z` (1.6s)
 - 소스: fixture: index.html + src/style.css + src/term/view.css
 - 뷰포트: 1440×900, devicePixelRatio 1
 - 지표: CIE76 ΔE; 임계값 ΔE 2/4, 길이 1/2 px
 - Chrome: Chrome/158.0.8127.107
-- 스크린샷: 생략
+- 스크린샷: 26개 · `/tmp/velo-census-shots-qNHVWT/shots`
 - 커맨드: `node scripts/visual/element-census.mjs`
 <!-- census:run:end -->

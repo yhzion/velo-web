@@ -342,7 +342,7 @@ const STYLE = `
   gap: var(--v-s8, 8px);
   min-height: 0;
   color: var(--chrome-text);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: ui-sans-serif, system-ui, sans-serif, "OpenMono Nerd";
   font-size: var(--chrome-font);
   line-height: var(--v-line, 15px);
 }

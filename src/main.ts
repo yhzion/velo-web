@@ -28,7 +28,18 @@ boot().catch((error: unknown) => {
   console.error(error);
 });
 
+/** Load the vendored faces before first paint so Nerd Font icons never flash as tofu. */
+async function loadVeloFonts(): Promise<void> {
+  if (!('fonts' in document)) return;
+  await Promise.allSettled([
+    document.fonts.load('13px "JetBrains Mono"'),
+    document.fonts.load('13px "D2Coding"'),
+    document.fonts.load('13px "OpenMono Nerd"', '\uf17c'),
+  ]);
+}
+
 async function boot(): Promise<void> {
+  await loadVeloFonts();
   const core = await loadVelocore();
   const app = new App(core);
   (window as Window & { veloWeb?: App }).veloWeb = app;

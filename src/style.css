@@ -8,6 +8,36 @@
    `--accent` and `--danger` names stay as aliases for the palette, key bar, QR and settings
    components, which read them with a fallback. */
 
+/* Terminal faces vendored from velo-android (app/src/main/assets/fonts): the Android build's
+   stock JetBrains Mono, D2Coding for Hangul, and OpenMono Nerd for Nerd Font icons. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D2Coding';
+  src: url('/fonts/D2CodingLigature-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenMono Nerd';
+  src: url('/fonts/OpenMonoNerd-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
 
@@ -128,7 +158,7 @@ body {
   margin: 0;
   background: var(--v-chrome);
   color: var(--v-text);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: ui-sans-serif, system-ui, sans-serif, "OpenMono Nerd";
   font-size: var(--v-font);
   line-height: var(--v-line);
   overflow: hidden;

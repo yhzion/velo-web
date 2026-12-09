@@ -1,0 +1,93 @@
+All TTFs are unmodified upstream binaries. No network access is needed at runtime.
+
+JetBrainsMono-{Regular,Bold,Italic,BoldItalic,SemiBold}.ttf — stock JetBrains Mono v2.304.
+https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip (tag commit cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9)
+Archive SHA-256: 6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf (the release publishes no digest).
+Archive members: fonts/ttf/JetBrainsMono-{Regular,Bold,Italic,BoldItalic,SemiBold}.ttf
+TTF SHA-256:
+  a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f  JetBrainsMono-Regular.ttf
+  5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb  JetBrainsMono-Bold.ttf
+  9d0a1f7a708e6af183f1193b7e81d40da294f5c67682c085d8401c60aac8ded4  JetBrainsMono-Italic.ttf
+  4039d5ce0ed225bf9c8b2c8c6436290ae2f356b7e90d70fa666227238324aa3b  JetBrainsMono-BoldItalic.ttf
+  1b3bfa1ed5665a4ce3f9feb68d2d4e40e70bf8b4b7d9a3edd418f321b4e166a0  JetBrainsMono-SemiBold.ttf
+JetBrainsMono-OFL.txt is the archive's OFL.txt (SIL Open Font License 1.1), Copyright 2020 The JetBrains Mono Project Authors.
+Its regular face supplies the seven basic Powerline symbols when the selected font lacks them.
+The SemiBold face is not a terminal font: it sets the key bar's word legends (ESC, CTL, ALT).
+
+Noto-COLRv1.ttf — Noto Emoji v2.051, Copyright 2022 Google Inc.
+https://github.com/googlefonts/noto-emoji/blob/v2.051/fonts/Noto-COLRv1.ttf
+Git blob: 4d42b0d8a8530bac3f05ee281893028b3fd16662 (verified against upstream).
+TTF SHA-256:
+  0ae57fe58645638523ba35f388d93739d292539a9acb84df5700c81b1e1a28d2  Noto-COLRv1.ttf
+Noto-LICENSE.txt is fonts/LICENSE at the same tag (SIL Open Font License 1.1). This is the full vector-color face, not a subset: its palette, emoji ligatures and variation-selector cmap remain intact.
+
+D2CodingLigature-{Regular,Bold}.ttf — NAVER D2Coding 1.4.0 (2026-10-03), the coding ligature build, renamed only.
+https://github.com/naver/d2-coding-font/releases/download/VER1.4.0/D2Coding-Ver1.4.0-20261003.zip (tag commit b0dc372e28d7abdba7f3cba854855ceffbd490a8)
+Archive SHA-256: 17e2da5e2879006eb725b87943f7988736ef8b6c9f8b84bc8e3bdbcb8dd46744 (matches the GitHub release digest).
+Archive members: D2CodingLigature/D2Coding-Ver1.4.0-20261003-ligature.ttf, D2CodingLigature/D2CodingBold-Ver1.4.0-20261003-ligature.ttf
+TTF SHA-256:
+  a37e25b0a75fdb5a359d8a0702d064732f07c8166cab9cccf7a5d42599de9547  D2CodingLigature-Regular.ttf
+  4e70c8b140a89b56b879f1b69276ecb9f970b11a1d56f0990485b8296cb7aba9  D2CodingLigature-Bold.ttf
+D2Coding-OFL.txt is the archive's OFL.txt (SIL Open Font License 1.1) with its copyright and reserved font names.
+D2Coding is NAVER's adaptation of Nanum Barun Gothic for coding, drawn by FONTRIX. See Nanum-OFL.txt for the original copyright, reserved names and terms. NAVER does not specify the source revision.
+D2Coding has its own OpenType operator ligatures; the publisher says the ligature and standard faces have identical outlines and metrics. Neither is a Nerd Fonts build.
+NAVER added basic Powerline support in D2Coding 1.3 (https://github.com/naver/d2-coding-font/releases/tag/VER1.3). The other private-use slots U+E0BC–U+E0D7 were already present in NAVER's 1.2 release, before that addition; they are not evidence of a Nerd Fonts patch.
+Every Hangul syllable advances two Latin cells. The terminal draws Hangul from this face when the terminal font has none.
+
+FiraCode-{Regular,Bold}.ttf — Fira Code 6.2.
+https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip (tag commit eee6db993696aba61ff4eef03698e2987d79910c)
+Archive SHA-256: 0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79 (the release publishes no digest).
+Archive members: ttf/FiraCode-Regular.ttf, ttf/FiraCode-Bold.ttf
+TTF SHA-256:
+  5992ab9640e2df491b2f609467b1de60e8bc39b2c28db184342a0592d98f6117  FiraCode-Regular.ttf
+  41f6554e845e2f5b70adad3950122334b866aac436793b7742ade600067701be  FiraCode-Bold.ttf
+FiraCode-OFL.txt is LICENSE at tag 6.2 (SIL Open Font License 1.1), Copyright (c) 2014, The Fira Code Project Authors.
+Fira Code has no italic; the terminal slants its upright faces.
+
+CascadiaCode-{Regular,Bold,Italic,BoldItalic}.ttf — Cascadia Code 2407.24, the static TTFs without Nerd glyphs.
+https://github.com/microsoft/cascadia-code/releases/download/v2407.24/CascadiaCode-2407.24.zip (tag commit 56bcca3f2c1e4cb19458954f0e2bb4635960df91)
+Archive SHA-256: e67a68ee3386db63f48b9054bd196ea752bc6a4ebb4df35adce6733da50c8474 (the release publishes no digest).
+Archive members: ttf/static/CascadiaCode-{Regular,Bold,Italic,BoldItalic}.ttf
+TTF SHA-256:
+  c33ef522cdfeff99907fb54f3e97152bb18bfb9b56ec2fef4d4ceec51c8974a4  CascadiaCode-Regular.ttf
+  58197c5c3ba2967d4780b0ef8aee72d0cbbfa42885ddede9ec96fa7a1df5aead  CascadiaCode-Bold.ttf
+  1f0676937792fe550effeafb7f4622080c2a5d62715d1245d471258fa1a23b8c  CascadiaCode-Italic.ttf
+  aff1984cbbdd990137691ae9567b87e7b1190f6a4e146017c6a0893ca4b000e7  CascadiaCode-BoldItalic.ttf
+CascadiaCode-OFL.txt is LICENSE at tag v2407.24 (SIL Open Font License 1.1), Copyright (c) 2019 - Present, Microsoft Corporation, with Reserved Font Name Cascadia Code.
+
+OpenMono-{Regular,Bold,Italic,BoldItalic}.ttf — OpenMono 1.001, the Normal width.
+https://github.com/anomalyco/openmono/releases/download/v1.001/OpenMono-1.001.zip (tag commit 3eeaab3859c4bc7e4bb1a3502900fcdb6c6cffff)
+Archive SHA-256: 9432b508cb1e7a839262616e6967c58cdafcf18d1ef6dba46d11ac3695637477 (matches the GitHub release digest).
+Archive members: OpenMono-1.001/ttf/OpenMono-{Regular,Bold,Italic,BoldItalic}.ttf
+TTF SHA-256:
+  4c3f6c78487ec5c8fce902696f6a3500cf180142288653bf03eeb3cd5d7f23ef  OpenMono-Regular.ttf
+  6435449680d059347ced35a45387fec151f28fbca37c450025cba45ec582bec3  OpenMono-Bold.ttf
+  552585911836b2c8035be74023aff32354c26bc703c401bce0d809ccb94cf80e  OpenMono-Italic.ttf
+  6be1c022a595f25068e0b2eb8aecca5708b1bf2d78ae6480547d1befc807777a  OpenMono-BoldItalic.ttf
+OpenMono-OFL.txt is the archive's OFL.txt (SIL Open Font License 1.1): Copyright (c) 2015-2026 Renzhi Li (aka. Belleve Invis),
+Copyright (c) 2025 Ahmed Hatem, Copyright (c) 2026 Anomaly. It declares no Reserved Font Name.
+OpenMono is Anomaly's build of Iosevka. Its 'M' is 600 of 1000 units. 341 of its glyphs are two cells wide, the arrows
+U+2190 to U+21FF, the em dash, the ellipsis and the geometric shapes U+25A0 to U+25FF among them; box drawing and block
+elements are one cell wide. The rasterizer scales a glyph wider than its cells down to fit. The font has no Hangul.
+
+OpenMonoNerd-{Regular,Bold,Italic,BoldItalic}.ttf — OpenMono Nerd 1.001: OpenMono with the Nerd Fonts v3.5.1 icons, one cell wide each.
+https://github.com/anomalyco/openmono/releases/download/v1.001/OpenMonoNerd-1.001.zip (tag commit 3eeaab3859c4bc7e4bb1a3502900fcdb6c6cffff)
+Archive SHA-256: 1ce41fc09ec180244ecc1c15d01da2b755fe49128c47964b8a23e7631dc0e667 (matches the GitHub release digest).
+Archive members: OpenMonoNerd-1.001/ttf/OpenMonoNerd-{Regular,Bold,Italic,BoldItalic}.ttf
+TTF SHA-256:
+  1e0e5723710fd3d49590c9dce64ec25217df34a41d55c006a887cec87276a035  OpenMonoNerd-Regular.ttf
+  26464e323d4deeec7493db484765a79ecfe450a97ab8bb2cce67cabddb417565  OpenMonoNerd-Bold.ttf
+  db7576c05dccb72b11b5e450e8377edeb02ef6af93f5b86d248837b2732cfaaa  OpenMonoNerd-Italic.ttf
+  f0e6aa10d644544f80bd0116ed6f3f4504486306252f8d4ff136de44d6ddde5e  OpenMonoNerd-BoldItalic.ttf
+The archive's OFL.txt is the same text as OpenMono's (SHA-256 1cd7104eb5b154ededc31554380a42d73aff422da1be1e726e3317581b6b4962), so OpenMono-OFL.txt serves both.
+The archive's NERD-FONTS.md and its licenses folder (sixteen files) are copied unmodified, in the same layout, to
+licenses/fonts/openmono-nerd/ and beside the faces here, so the index's licenses/<set>.txt paths resolve in both. The index
+names each icon set's code points, copyright line, source commit and license, and the files hold the license texts. The
+icons are the Nerd Fonts patcher's modified versions of each icon font, as NERD-FONTS.md says. Preserve all seventeen files.
+
+Powerline Symbols 1.000 (2013), glyphs by Fabrizio Schiavi:
+https://github.com/powerline/powerline/tree/c1bf60dbcea9029be7e1eb492b570aaa248acf41/font
+https://github.com/powerline/powerline/blob/develop/docs/source/license-and-credits.rst
+U+E0A0–U+E0A2 and U+E0B0–U+E0B3 are the basic Powerline slots supported by the official JetBrains Mono, D2Coding and Fira Code releases. The faces carry their upstream renditions, not a Powerline font copied into the APK. Preserve Powerline-MIT.txt, including the copyright, permission and disclaimer. Velo has not changed the glyphs.
+
+Velo no longer bundles Jetendard v0.1.0 (Nerd Fonts v3.4.0 plus Pretendard v1.3.9). Its saved setting resolves to D2Coding Ligature.

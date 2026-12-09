@@ -15,7 +15,7 @@
 
 import type { Pane } from '../core/loader';
 
-const FONT_STACK = '"JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace';
+const FONT_STACK = '"JetBrains Mono", "D2Coding", "OpenMono Nerd", "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace';
 const CELL_BYTES = 24;
 /** Bit 16 of a cell's flags is the core's selected cell (ABI 2). */
 const FLAG_SELECTED = 0x10000;
