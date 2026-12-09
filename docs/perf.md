@@ -260,6 +260,10 @@ samples if the tail itself matters.
   numbers. Canvas readback (pixel sampling) is a separate, untimed check.
 - A full sample invalidates the render cache by resizing the measurement canvas by one
   pixel, which is how a first draw, a resize or new metrics invalidates it in the product.
+- The harness reads the app's runtime objects (`window.veloWeb.client`, `veloWeb.views`, the
+  view's `metrics`, `dpr` and canvas) to find the live pane; it does not modify app code. A
+  rename of those internals fails the run with a measurement error instead of producing
+  numbers.
 - The large-grid scenario mutates only the sandbox pane's wasm grid and restores it; it
   does not resize the PTY, the app layout, or any other pane.
 - Numbers are host- and Chrome-dependent. Compare runs on the same machine, Chrome and
