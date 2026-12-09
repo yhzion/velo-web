@@ -1,12 +1,102 @@
+/* Velo web — the dark, dense chrome of Velo for Android.
+   Colours, spacing, radii, borders and the shell's type are the dark tokens in
+   src/design/tokens.ts, read from velo-android's Compose theme (Tokens.kt, Metrics.kt at the
+   redesign's Medium size): chrome surface #0F1015, sidebar #0B0C11, backdrop black, divider
+   #2B2C30, glass #25282F with its #424348 edge, accent #7FA6F5, secondary #8C8F94, state
+   green/orange/red. CSS cannot import the module, so the `--v-*` properties below repeat its
+   values; keep the two in step. The `--bg`, `--fg`, `--muted`, `--border`, `--surface`,
+   `--accent` and `--danger` names stay as aliases for the palette, key bar, QR and settings
+   components, which read them with a fallback. */
+
 :root {
   color-scheme: dark;
-  --bg: #101014;
-  --fg: #e6e6ea;
-  --muted: #9a9aa6;
-  --border: #2a2a33;
-  --surface: #191921;
-  --accent: #58c4dc;
-  --danger: #e06c75;
+
+  /* Surfaces (tokens.ts: backdrop, sidebar, chrome, overlay, sheet, raised). */
+  --v-backdrop: #000000;
+  --v-sidebar: #0b0c11;
+  --v-chrome: #0f1015;
+  --v-overlay: #2e323e;
+  --v-sheet: #0f1015;
+  --v-raised: #15171d;
+
+  /* Text (chrome and sidebar). Overlay text is set where an overlay draws. */
+  --v-text: #f5f8fe;
+  --v-text-sidebar: #f3f4f9;
+  --v-text-overlay: #fcfeff;
+  --v-secondary: #8c8f94;
+  --v-secondary-overlay: #c2c3c9;
+  --v-disabled: #5f6064;
+
+  /* Lines and glass controls. */
+  --v-divider: #2b2c30;
+  --v-divider-overlay: #444854;
+  --v-glass: #25282f;
+  --v-glass-edge: #424348;
+  --v-glass-sidebar: #24262b;
+  --v-glass-edge-sidebar: #383c42;
+  --v-glass-selected: #3a3d44;
+  --v-selected: #1d1e23;
+  --v-selected-sidebar: #191a1f;
+  --v-glass-overlay: #393d49;
+  --v-glass-edge-overlay: #727588;
+
+  /* Accent and states. */
+  --v-accent: #7fa6f5;
+  --v-accent-sidebar: #63a2f6;
+  --v-on-accent: #0b0c11;
+  --v-ok: #30d158;
+  --v-warning: #ff9f0a;
+  --v-danger: #ff453a;
+  --v-danger-text: #ff6b61;
+  --v-danger-text-overlay: #ff9994;
+  --v-on-danger: #0b0c11;
+  --v-pane-focus: rgb(127 166 245 / 70%);
+  --v-scrim: rgb(0 0 0 / 45%);
+  --v-handle: rgb(255 255 255 / 45%);
+
+  /* Type: the board scale at the Medium size (tokens.ts: type, shellType, minText). */
+  --v-font: 13px;
+  --v-line: 15px;
+  --v-font-micro: 11px;
+  --v-line-micro: 13px;
+  --v-font-section: 12px;
+  --v-line-section: 14px;
+  --v-font-title: 12px;
+  --v-line-title: 14px;
+  --v-weight-regular: 400;
+  --v-weight-medium: 500;
+  --v-weight-semibold: 600;
+  --v-weight-bold: 700;
+  --v-tracking-eyebrow: 0.06em;
+
+  /* Spacing: only the 4/8/12/16/20/24 steps (tokens.ts: space). */
+  --v-s4: 4px;
+  --v-s8: 8px;
+  --v-s12: 12px;
+  --v-s16: 16px;
+  --v-s20: 20px;
+  --v-s24: 24px;
+
+  /* Radii (tokens.ts: radii). */
+  --v-r-tile: 8px;
+  --v-r-card: 16px;
+  --v-r-group: 12px;
+  --v-r-badge: 11px;
+  --v-r-pill: 24px;
+  --v-r-overlay: 32px;
+
+  /* Borders (tokens.ts: borders). */
+  --v-edge: 1px;
+  --v-focus-edge: 2px;
+
+  /* Aliases for the components that inject their own styles. */
+  --bg: var(--v-chrome);
+  --fg: var(--v-text);
+  --muted: var(--v-secondary);
+  --border: var(--v-divider);
+  --surface: var(--v-glass);
+  --accent: var(--v-accent);
+  --danger: var(--v-danger-text);
 }
 
 * {
@@ -21,45 +111,60 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+  background: var(--v-backdrop);
+  color: var(--v-text);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--v-font);
+  line-height: var(--v-line);
   overflow: hidden;
 }
 
+/* A glass control: a capsule of the surface's glass fill, one light line around it. */
 button {
   font: inherit;
-  color: var(--fg);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 8px;
+  color: var(--v-text);
+  background: var(--v-glass);
+  border: var(--v-edge) solid var(--v-glass-edge);
+  border-radius: var(--v-r-pill);
+  padding: 4px 12px;
   cursor: pointer;
 }
 
 button:hover {
-  border-color: var(--accent);
+  background: var(--v-glass-selected);
+  border-color: var(--v-glass-selected);
 }
 
 button:disabled {
-  opacity: 0.45;
+  color: var(--v-disabled);
+  background: transparent;
+  border-color: var(--v-divider);
   cursor: default;
 }
 
 input,
 textarea {
   font: inherit;
-  color: var(--fg);
-  background: #0c0c10;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 8px;
+  color: var(--v-text);
+  background: var(--v-glass);
+  border: var(--v-edge) solid var(--v-glass-edge);
+  border-radius: var(--v-r-group);
+  padding: 5px 12px;
+  caret-color: var(--v-accent);
+}
+
+input {
+  border-radius: var(--v-r-pill);
+}
+
+input::placeholder {
+  color: var(--v-secondary);
 }
 
 input:focus,
 textarea:focus,
 button:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: var(--v-focus-edge) solid var(--v-accent);
   outline-offset: 1px;
 }
 
@@ -72,15 +177,15 @@ button:focus-visible {
   flex-direction: column;
   width: 240px;
   min-width: 200px;
-  border-right: 1px solid var(--border);
-  background: #131318;
-  padding: 10px;
-  gap: 8px;
+  border-right: var(--v-edge) solid var(--v-divider);
+  background: var(--v-sidebar);
+  padding: var(--v-s12);
+  gap: var(--v-s8);
 }
 
 #connect-form {
   display: flex;
-  gap: 6px;
+  gap: var(--v-s8);
 }
 
 #address {
@@ -88,35 +193,53 @@ button:focus-visible {
   min-width: 0;
 }
 
+#connect-button {
+  background: var(--v-accent-sidebar);
+  color: var(--v-on-accent);
+  border-color: transparent;
+  font-weight: var(--v-weight-semibold);
+}
+
+#connect-button:hover {
+  background: var(--v-accent-sidebar);
+  border-color: transparent;
+  filter: brightness(1.08);
+}
+
 #connection {
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--v-secondary);
+  font-size: var(--v-font-section);
+  line-height: var(--v-line-section);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 #connection.ready {
-  color: #7ec699;
+  color: var(--v-ok);
 }
 
 #connection.error {
-  color: var(--danger);
+  color: var(--v-danger-text);
 }
 
 #sessions-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--v-secondary);
+  font-size: var(--v-font-section);
+  line-height: var(--v-line-section);
+  font-weight: var(--v-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 4px;
+  letter-spacing: var(--v-tracking-eyebrow);
+  margin-top: var(--v-s4);
 }
 
 #sessions-head button {
-  padding: 0 6px;
+  padding: 0 var(--v-s8);
+  font-weight: var(--v-weight-regular);
+  letter-spacing: normal;
 }
 
 #sessions {
@@ -128,32 +251,43 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--v-glass-edge-sidebar) transparent;
 }
 
 #sessions button {
   width: 100%;
+  padding: 4px var(--v-s12);
   text-align: left;
   background: transparent;
   border-color: transparent;
+  color: var(--v-text-sidebar);
+  font-weight: var(--v-weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+#sessions button:hover {
+  background: var(--v-selected-sidebar);
+  border-color: transparent;
+}
+
 #sessions button.selected {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--accent);
+  background: var(--v-selected-sidebar);
+  border-color: var(--v-glass-edge-sidebar);
+  color: var(--v-text-sidebar);
 }
 
 #sidebar-foot {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 11px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
+  gap: var(--v-s8);
+  color: var(--v-secondary);
+  font-size: var(--v-font-micro);
+  line-height: var(--v-line-micro);
+  border-top: var(--v-edge) solid var(--v-divider);
+  padding-top: var(--v-s8);
 }
 
 #remote-address {
@@ -161,43 +295,57 @@ button:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 #workspace {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  background: var(--v-backdrop);
 }
 
 #tabs {
   display: flex;
-  gap: 2px;
-  padding: 6px 8px 0;
+  gap: var(--v-s4);
+  padding: var(--v-s8) var(--v-s8) 0;
   overflow-x: auto;
   min-height: 34px;
+  background: var(--v-chrome);
+  scrollbar-width: thin;
+  scrollbar-color: var(--v-glass-edge) transparent;
 }
 
 #tabs button {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  border-radius: var(--v-r-tile) var(--v-r-tile) 0 0;
   border-color: transparent;
   background: transparent;
+  color: var(--v-secondary);
+  font-weight: var(--v-weight-medium);
   white-space: nowrap;
 }
 
+#tabs button:hover {
+  background: var(--v-selected);
+  border-color: transparent;
+  color: var(--v-text);
+}
+
 #tabs button.active {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--accent);
+  background: var(--v-selected);
+  border-color: var(--v-divider);
+  color: var(--v-text);
 }
 
 #toolbar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
+  gap: var(--v-s4);
+  padding: var(--v-s8);
+  background: var(--v-chrome);
+  border-bottom: var(--v-edge) solid var(--v-divider);
 }
 
 #toolbar .spacer {
@@ -208,6 +356,7 @@ button:focus-visible {
   position: relative;
   flex: 1;
   min-height: 0;
+  background: var(--v-backdrop);
 }
 
 #empty {
@@ -215,18 +364,25 @@ button:focus-visible {
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--muted);
+  color: var(--v-secondary);
+}
+
+#empty[hidden] {
+  display: none;
 }
 
 .layer {
   position: absolute;
 }
 
+/* 4 on each side of a slot is the board's 8 gap between panes. */
 .pane-slot {
   position: absolute;
-  padding: 2px;
+  padding: var(--v-s4);
 }
 
+/* A pane card on the black backdrop: chrome.selected is the hairline that tells a pane from the
+   gutters (Pane board 16). */
 .pane {
   position: relative;
   width: 100%;
@@ -234,26 +390,32 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   background: #000;
-  border: 1px solid var(--border);
+  border: var(--v-edge) solid var(--v-selected);
+  border-radius: var(--v-r-card);
   overflow: hidden;
 }
 
+/* The pane that takes the keys: chrome's accent at 70 %, 2 px wide. */
 .pane.focused {
-  border-color: var(--accent);
+  border-color: var(--v-pane-focus);
+  box-shadow: inset 0 0 0 var(--v-edge) var(--v-pane-focus);
 }
 
+/* The pane strip: chrome surface and type, a hairline under it. */
 .pane-title {
-  height: 21px;
-  line-height: 20px;
-  padding: 0 6px;
-  font-size: 11px;
-  color: var(--muted);
-  background: #16161c;
-  border-bottom: 1px solid var(--border);
+  flex: none;
+  height: 25px;
+  padding: 0 10px;
+  font-size: var(--v-font-title);
+  line-height: 24px;
+  font-weight: var(--v-weight-regular);
+  letter-spacing: 0.01em;
+  color: var(--v-secondary);
+  background: var(--v-chrome);
+  border-bottom: var(--v-edge) solid var(--v-divider);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  flex: none;
 }
 
 .pane-canvas {
@@ -261,6 +423,7 @@ button:focus-visible {
   width: 100%;
   flex: 1;
   min-height: 0;
+  touch-action: none;
 }
 
 .pane-ime {
@@ -276,57 +439,62 @@ button:focus-visible {
   pointer-events: none;
 }
 
+/* A pane's trouble, drawn over its screen: the overlay's surface and destructive text. */
 .pane-status {
   display: none;
   position: absolute;
-  left: 6px;
-  bottom: 6px;
-  padding: 2px 6px;
-  background: rgba(0, 0, 0, 0.7);
-  border: 1px solid var(--danger);
-  border-radius: 4px;
-  color: var(--danger);
-  font-size: 11px;
+  left: var(--v-s8);
+  bottom: var(--v-s8);
   max-width: 80%;
+  padding: var(--v-s4) var(--v-s8);
+  font-size: var(--v-font-section);
+  line-height: var(--v-line-section);
+  color: var(--v-danger-text-overlay);
+  background: var(--v-overlay);
+  border: var(--v-edge) solid var(--v-divider-overlay);
+  border-radius: var(--v-r-badge);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-#empty[hidden] {
-  display: none;
-}
+/* How far the view lags the end: an overlay glass pill in the pane's end corner. */
 .pane-scroll {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  padding: 2px 8px;
-  font-size: 11px;
-  color: var(--accent);
-  background: rgba(8, 8, 12, 0.85);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  right: var(--v-s8);
+  bottom: var(--v-s8);
+  padding: var(--v-s4) 10px;
+  font-size: var(--v-font-section);
+  line-height: var(--v-line-section);
+  color: var(--v-text-overlay);
+  background: var(--v-glass-overlay);
+  border: var(--v-edge) solid var(--v-glass-edge-overlay);
+  border-radius: var(--v-r-pill);
+  box-shadow: 0 4px 12px var(--v-scrim);
 }
 
 .pane-scroll[hidden] {
   display: none;
 }
 
-.pane-canvas {
-  touch-action: none;
-}
-
+/* COPY MODE's hint: the overlay pill the Android copy-mode bar floats over the pane. */
 .copy-hint {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  padding: 3px 8px;
-  font-size: 11px;
-  color: var(--fg);
-  background: rgba(20, 40, 48, 0.92);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
+  left: 50%;
+  right: auto;
+  bottom: var(--v-s8);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: var(--v-s8) var(--v-s16);
+  font-size: var(--v-font);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--v-text-overlay);
+  background: var(--v-overlay);
+  border: var(--v-edge) solid var(--v-divider-overlay);
+  border-radius: var(--v-r-pill);
+  box-shadow: 0 12px 24px var(--v-scrim);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -335,20 +503,43 @@ button:focus-visible {
   display: none;
 }
 
+/* The right-click menu: an overlay pill with 8 above and below its 48-high rows. */
 .pane-menu {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  min-width: 200px;
+  max-width: 285px;
+  gap: 0;
+  padding: var(--v-s8) 0;
+  background: var(--v-overlay);
+  border: var(--v-edge) solid var(--v-divider-overlay);
+  border-radius: var(--v-r-pill);
+  box-shadow: 0 12px 24px var(--v-scrim);
+  overflow: hidden;
   z-index: 10;
 }
 
 .pane-menu button {
-  border-color: transparent;
-  background: transparent;
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: var(--v-weight-regular);
   text-align: left;
+  color: var(--v-text-overlay);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.pane-menu button:hover {
+  background: rgb(255 255 255 / 6%);
+  border-color: transparent;
+}
+
+.pane-menu button:focus-visible {
+  outline: var(--v-focus-edge) solid var(--v-accent);
+  outline-offset: calc(-1 * var(--v-focus-edge));
+  background: rgb(255 255 255 / 6%);
 }
