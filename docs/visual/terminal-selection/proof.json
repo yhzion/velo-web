@@ -1,0 +1,366 @@
+{
+  "issue": 89,
+  "change": "selected cells invert fg/bg (no tint); faint alpha 140/255; decorations use the inverted fg",
+  "androidReference": "velo-android native/src/term/Renderer.zig buildRow: inverse = (GHOSTTY_STYLE_FLAG_INVERSE) != selected; std.mem.swap(fg,bg); fg_a=140 for faint",
+  "fixture": {
+    "page": "docs/visual/terminal-selection/fixture.html",
+    "syntheticFrame": {
+      "cols": 8,
+      "rows": 4,
+      "cellW": 48,
+      "cellH": 64,
+      "fontPx": 40,
+      "baseline": 50,
+      "defaultFg": "#FFFFFF",
+      "defaultBg": "#000000"
+    },
+    "rows": {
+      "0": "unselected defaults ('AB')",
+      "1": "same cells, selected bit 0x10000",
+      "2": "explicit colors (#FF453A on #25282F), underline (#00FF00), faint (#7FA6F5), bold (#FF9F0A)",
+      "3": "row 2 with the selected bit on every cell"
+    },
+    "command": "vite dev server at the repository root, then: google-chrome --headless=new --force-device-scale-factor=1 --window-size=400,270 --virtual-time-budget=4000 --screenshot=after.png 'http://127.0.0.1:41989/docs/visual/terminal-selection/fixture.html'"
+  },
+  "checks": [
+    {
+      "id": "unselected.default.corner",
+      "at": [
+        3,
+        61
+      ],
+      "measured": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "id": "selected.default.corner",
+      "at": [
+        3,
+        125
+      ],
+      "measured": [
+        255,
+        255,
+        255
+      ],
+      "expected": [
+        255,
+        255,
+        255
+      ],
+      "tolerance": 0,
+      "pass": true,
+      "note": "selected blank/'AB' cell: bg becomes the default fg"
+    },
+    {
+      "id": "selected.default.glyph",
+      "at": [
+        3,
+        125
+      ],
+      "measured": [
+        255,
+        255,
+        255
+      ],
+      "expected": [
+        255,
+        255,
+        255
+      ],
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "id": "unselected.explicit.corner",
+      "at": [
+        3,
+        189
+      ],
+      "measured": [
+        37,
+        40,
+        47
+      ],
+      "expected": [
+        37,
+        40,
+        47
+      ],
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "id": "selected.explicit.corner",
+      "at": [
+        3,
+        253
+      ],
+      "measured": [
+        255,
+        69,
+        58
+      ],
+      "expected": [
+        255,
+        69,
+        58
+      ],
+      "tolerance": 0,
+      "pass": true,
+      "note": "bg becomes the cell fg #FF453A"
+    },
+    {
+      "id": "unselected.underline",
+      "at": [
+        116,
+        180
+      ],
+      "measured": [
+        0,
+        255,
+        0
+      ],
+      "expected": [
+        0,
+        255,
+        0
+      ],
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "id": "selected.underline",
+      "at": [
+        116,
+        244
+      ],
+      "measured": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "tolerance": 0,
+      "pass": true,
+      "note": "decoration follows the inverted fg"
+    },
+    {
+      "id": "selected.underline.bg",
+      "at": [
+        99,
+        253
+      ],
+      "measured": [
+        0,
+        255,
+        0
+      ],
+      "expected": [
+        0,
+        255,
+        0
+      ],
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "id": "unselected.faint.bg",
+      "at": [
+        195,
+        189
+      ],
+      "measured": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "id": "selected.faint.bg",
+      "at": [
+        195,
+        253
+      ],
+      "measured": [
+        127,
+        166,
+        245
+      ],
+      "expected": [
+        127,
+        166,
+        245
+      ],
+      "tolerance": 0,
+      "pass": true,
+      "note": "faint cell bg becomes its fg #7FA6F5"
+    },
+    {
+      "id": "selected.bold.bg",
+      "at": [
+        291,
+        253
+      ],
+      "measured": [
+        255,
+        159,
+        10
+      ],
+      "expected": [
+        255,
+        159,
+        10
+      ],
+      "tolerance": 0,
+      "pass": true
+    }
+  ],
+  "glyphChecks": [
+    {
+      "id": "selected.default.glyph.black",
+      "cell": [
+        0,
+        1
+      ],
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "pixels": 288,
+      "minimum": 50,
+      "pass": true
+    },
+    {
+      "id": "selected.explicit.glyph",
+      "cell": [
+        0,
+        3
+      ],
+      "color": [
+        37,
+        40,
+        47
+      ],
+      "pixels": 126,
+      "minimum": 20,
+      "pass": true
+    },
+    {
+      "id": "selected.underline.green.bg",
+      "cell": [
+        2,
+        3
+      ],
+      "color": [
+        0,
+        255,
+        0
+      ],
+      "pixels": 2708,
+      "minimum": 1000,
+      "pass": true
+    },
+    {
+      "id": "selected.faint.bg.blue",
+      "cell": [
+        4,
+        3
+      ],
+      "color": [
+        127,
+        166,
+        245
+      ],
+      "pixels": 2814,
+      "minimum": 1000,
+      "pass": true
+    },
+    {
+      "id": "selected.bold.bg.orange",
+      "cell": [
+        6,
+        3
+      ],
+      "color": [
+        255,
+        159,
+        10
+      ],
+      "pixels": 2580,
+      "minimum": 1000,
+      "pass": true
+    }
+  ],
+  "beforeTint": [
+    {
+      "id": "selected.default.tint",
+      "at": [
+        3,
+        125
+      ],
+      "measured": [
+        44,
+        58,
+        86
+      ],
+      "note": "pre-#89 accent tint"
+    },
+    {
+      "id": "selected.explicit.tint",
+      "at": [
+        3,
+        253
+      ],
+      "measured": [
+        68,
+        84,
+        116
+      ],
+      "note": "pre-#89 accent tint"
+    }
+  ],
+  "faintGlyphCoreAfter": [
+    59,
+    77,
+    114
+  ],
+  "regressions": {
+    "coldUnselected": {
+      "compared": "origin/main 21e45dc (#26) vs this branch",
+      "fixture": "fixture.html?unselected=1",
+      "canvasSha256": "aad6110972b4070fc76fdec76a2af0e692a8e63fb162490c702cbfc2ec8ec325",
+      "identical": true,
+      "image": "cold-unselected.png"
+    },
+    "incrementalSelected": {
+      "sequence": "unselected frame into a warm canvas, then the selected frame",
+      "comparedTo": "a cold draw of the selected frame",
+      "canvasSha256": "906ca9e4749d61d95c2147ae53e90eb412157113a6d826e67224fef96b014e19",
+      "identical": true
+    }
+  },
+  "allPass": true
+}

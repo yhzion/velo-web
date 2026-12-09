@@ -301,6 +301,26 @@ Rex 이벤트는 #103의 훅을 그대로 쓴다: `onPrompt`→프롬프트 오�
 만들지 않고 `RexClient`의 `request`/`pollActivity`를 통과한다.
 
 
+### 캔버스 요소 (census 밖, 픽셀 측정)
+
+터미널 셀은 `<canvas class="pane-canvas">`에 그려져 DOM 선택자가 없다. `element-census`는 잴 수
+없으므로 `INVENTORY`에 넣지 않으며 위 counts에도 들어가지 않는다. 아래 값은
+`docs/visual/terminal-selection/fixture.html`의 합성 ABI-2 프레임(8×4, 48×64 셀, 기본
+`#FFFFFF`/`#000000`)을 헤드리스 Chrome으로 그려 픽셀을 읽은 결과다(`proof.json`). 기준은
+velo-android `native/src/term/Renderer.zig`의 `buildRow`다.
+
+| 요소 | id | 기준 | 웹 실측 | 판정 | 근거 |
+|---|---|---|---|---|---|
+| 선택 셀 | `term.selection-tint` (역사적 id) | 선택은 fg/bg를 뒤집는다(`inverse = INVERSE xor selected`), 색조 없음 | 기본 셀 선택: bg `#FFFFFF`(전 fg)·글자 `#000000`(전 bg); 명시 셀 선택: bg `#FF453A`(전 fg)·글자 `#25282F`(전 bg). 이전 웹은 accent tint `#2C3A56`/`#445474` | `match` | `docs/visual/terminal-selection/{before,after}.png`, `proof.json` |
+| 선택 셀의 빈 칸 | `term.selection-tint` | 선택된 공백 셀도 배경을 뒤집는다 | 선택 행 전체가 전 fg 색으로 채워짐(빈 칸 포함) | `match` | `proof.json` (`selected.default.corner`) |
+| faint | `term.canvas` | fg 알파 140/255 (`Renderer.zig`: `fg_a = 140`) | 140/255. 선택 시 bg `#7FA6F5` 위 faint 글자 core `#3B4D72` | `match` | `proof.json` (`faintGlyphCoreAfter`) |
+| bold | `term.canvas` | 굵은 face, 색은 현재 fg | 700 weight, 선택 셀 bg `#FF9F0A`(전 fg) 유지 | `match` | `proof.json` (`selected.bold.bg`) |
+| underline·strike·overline | `term.canvas` | 장식선은 현재(반전 후) fg | 비선택 underline `#00FF00`, 선택 underline `#000000`(전 bg) | `match` | `proof.json` (`selected.underline`) |
+
+`DrawOptions.selectionColor`는 호출부 호환을 위해 남아 있지만 더 이상 칠하지 않는다(선택은
+반전이지 tint가 아니다). `src/term/view.ts`에서 이 인자를 지우는 일은 그 파일을 소유한 통합
+이슈(#26 이후)가 맡는다.
+
 ## 요약
 
 <!-- census:counts:start -->
@@ -350,7 +370,7 @@ Rex 이벤트는 #103의 훅을 그대로 쓴다: `onPrompt`→프롬프트 오�
 
 <!-- census:run:start -->
 <!-- 13 token rows, 27 element rows -->
-- 실행: `2026-12-09T01:09:44.503Z` (0.3s)
+- 실행: `2026-12-09T01:20:33.441Z` (0.4s)
 - 소스: fixture: index.html + src/style.css + src/term/view.css
 - 뷰포트: 1440×900, devicePixelRatio 1
 - 지표: CIE76 ΔE; 임계값 ΔE 2/4, 길이 1/2 px
