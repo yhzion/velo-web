@@ -2,7 +2,17 @@
 //! streams and wasm panes it shows.
 
 import type { Core, Pane } from '../core/loader';
-import { RexControl, locatorToControl } from './control';
+import { RexControl, RexError, locatorToControl } from './control';
+import type {
+  ActivityPollKind,
+  ActivityPollRequest,
+  ActivitySnapshot,
+  ProcessInfo,
+  ProgramStatusRecord,
+} from '../app/activity';
+import type { Alert } from '../app/notify';
+import { readPromptEvent, type PromptEvent } from '../app/prompts';
+import type { KeymapChanged } from './keymap';
 import { TerminalStream, type ThemeMessage } from './stream';
 import {
   TERMINAL_CREATOR,
@@ -21,6 +31,8 @@ export type ClientStatus = 'idle' | 'connecting' | 'ready' | 'error';
 export interface PaneState {
   sessionId: string;
   blockId: string;
+  /** The window the block was shown in when its stream opened; null when it left every window. */
+  windowId: string | null;
   label: string;
   pane: Pane;
   stream: TerminalStream | null;
@@ -30,6 +42,29 @@ export interface PaneState {
   theme: ThemeMessage | null;
   exitCode: number | null;
   problem: string | null;
+}
+
+/** Removes a listener added through one of the `on…` hooks. */
+export type Unsubscribe = () => void;
+
+/** A `block_event`/`block_closed` forwarded from the control stream, for activity polling. */
+export interface ClientBlockEvent {
+  readonly sessionId: string;
+  /** The event's name (`process_changed`, `program_status_changed`, `block_closed`, …). */
+  readonly name: string;
+  readonly blockId: string;
+  /** The window that showed the block when the event arrived; null for another session's block. */
+  readonly windowId: string | null;
+}
+
+/** One activity poll's answer: a snapshot, or the code the request failed with. */
+export interface ActivityPollAnswer {
+  readonly requestId: number;
+  readonly kind: ActivityPollKind;
+  readonly blockId: string;
+  readonly snapshot: ActivitySnapshot | null;
+  /** The server's error code, or `request_failed` when it never answered. */
+  readonly error: string | null;
 }
 
 const TOKEN_PREFIX = 'velo-web:token:';
@@ -51,6 +86,50 @@ function isView(value: View | AttachEnvelope): value is View {
 interface AttachEnvelope {
   client_id?: string;
   view?: View;
+}
+
+/** The methods activity's polls call; each answer is the whole record set, process or text. */
+const ACTIVITY_METHODS = {
+  status: 'com.superlogical.terminal.program_status',
+  process: 'com.superlogical.terminal.process',
+  format: 'com.superlogical.terminal.format',
+} as const;
+
+function processInfo(value: unknown): ProcessInfo | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const record = value as Record<string, unknown>;
+  if (typeof record.name !== 'string') return null;
+  return {
+    name: record.name,
+    cwd: typeof record.cwd === 'string' ? record.cwd : null,
+    pid: typeof record.pid === 'number' ? record.pid : null,
+  };
+}
+
+function activitySnapshot(
+  kind: ActivityPollKind,
+  blockId: string,
+  answer: Record<string, unknown>,
+): ActivitySnapshot {
+  switch (kind) {
+    case 'status': {
+      const records = Array.isArray(answer.records) ? (answer.records as ProgramStatusRecord[]) : null;
+      return { kind, blockId, records };
+    }
+    case 'process':
+      return {
+        kind,
+        blockId,
+        process: { foreground: processInfo(answer.foreground), child: processInfo(answer.child) },
+      };
+    case 'format':
+      return { kind, blockId, content: typeof answer.content === 'string' ? answer.content : null };
+  }
+}
+
+/** The pane key #33's notification rules use: `session/window/block`. */
+function paneKey(state: PaneState): string {
+  return `${state.sessionId}/${state.windowId ?? ''}/${state.blockId}`;
 }
 
 function loadToken(controlUrl: string): string | undefined {
@@ -85,6 +164,11 @@ export class RexClient {
   private claimed = new Set<string>();
   private viewTimers = new Map<string, number>();
   private listeners = new Set<() => void>();
+  private promptListeners = new Set<(event: PromptEvent) => void>();
+  private keymapListeners = new Set<(change: KeymapChanged) => void>();
+  private blockListeners = new Set<(event: ClientBlockEvent) => void>();
+  private activityListeners = new Set<(answer: ActivityPollAnswer) => void>();
+  private alertListeners = new Set<(alert: Alert) => void>();
 
   constructor(private readonly core: Core) { }
 
@@ -95,6 +179,61 @@ export class RexClient {
 
   private changed(): void {
     for (const listener of this.listeners) listener();
+  }
+
+  /** The revision the welcome negotiated; 0 before one arrives. Satisfies `TerminalRequestAdapter`. */
+  get negotiatedRevision(): number {
+    return this.control?.negotiatedRevision ?? 0;
+  }
+
+  /** The data-stream endpoint the terminal streams attach to; empty while disconnected. */
+  get dataUrl(): string {
+    return this.control?.dataUrl ?? '';
+  }
+
+  /** True while a control socket is held (connecting, ready, or failed but not yet dropped). */
+  get connected(): boolean {
+    return this.control !== null;
+  }
+
+  /**
+   * One control request. `RexClient` satisfies `KeymapControl`, `ActionControl` and
+   * `TerminalRequestAdapter`, so keymap/action/prompt/activity wiring binds this directly.
+   */
+  request<T = unknown>(method: string, payload?: Record<string, unknown>): Promise<T> {
+    const control = this.control;
+    if (!control) return Promise.reject(new Error('서버에 연결되어 있지 않습니다'));
+    return control.request<T>(method, payload);
+  }
+
+  /** A `client_prompt_requested` question or its `client_prompt_ended` end, as #34 reads it. */
+  onPrompt(listener: (event: PromptEvent) => void): Unsubscribe {
+    this.promptListeners.add(listener);
+    return () => this.promptListeners.delete(listener);
+  }
+
+  /** A `keymap_changed` event; compare `hash` with the stored keymap before refreshing. */
+  onKeymapChanged(listener: (change: KeymapChanged) => void): Unsubscribe {
+    this.keymapListeners.add(listener);
+    return () => this.keymapListeners.delete(listener);
+  }
+
+  /** Block events of every attached session, the facts activity polling turns into states. */
+  onBlockEvent(listener: (event: ClientBlockEvent) => void): Unsubscribe {
+    this.blockListeners.add(listener);
+    return () => this.blockListeners.delete(listener);
+  }
+
+  /** Answers to `pollActivity`, in the shape `ActivityPoller.dispatch` takes. */
+  onActivityPoll(listener: (answer: ActivityPollAnswer) => void): Unsubscribe {
+    this.activityListeners.add(listener);
+    return () => this.activityListeners.delete(listener);
+  }
+
+  /** A pane event worth a notification; #33's `NotificationCenter.notify` takes it. */
+  onAlert(listener: (alert: Alert) => void): Unsubscribe {
+    this.alertListeners.add(listener);
+    return () => this.alertListeners.delete(listener);
   }
 
   async connect(address: string): Promise<void> {
@@ -173,6 +312,19 @@ export class RexClient {
       return;
     }
     switch (event.type) {
+      case 'client_prompt_requested':
+      case 'client_prompt_ended':
+        this.fanPrompt(readPromptEvent(event));
+        return;
+      case 'keymap_changed': {
+        const generation = Number(payload.generation);
+        const change: KeymapChanged = {
+          generation: Number.isFinite(generation) ? generation : 0,
+          hash: typeof payload.hash === 'string' ? payload.hash : '',
+        };
+        for (const listener of this.keymapListeners) listener(change);
+        return;
+      }
       case 'session_created': {
         const session = payload.session as SessionEntry | undefined;
         if (session && !this.sessions.some((entry) => entry.session_id === session.session_id)) {
@@ -203,6 +355,22 @@ export class RexClient {
 
   private handleSessionEvent(sessionId: string, event: EventPayload): void {
     switch (event.type) {
+      case 'block_event': {
+        const blockPayload = event.payload ?? {};
+        const blockId = typeof blockPayload.block_id === 'string' ? blockPayload.block_id : '';
+        const name = typeof blockPayload.name === 'string' ? blockPayload.name : '';
+        if (blockId && name) {
+          this.fanBlockEvent({ sessionId, blockId, name, windowId: this.windowOf(blockId) });
+        }
+        return;
+      }
+      case 'block_closed': {
+        const blockId = typeof event.payload?.block_id === 'string' ? event.payload.block_id : '';
+        if (blockId) {
+          this.fanBlockEvent({ sessionId, blockId, name: 'block_closed', windowId: this.windowOf(blockId) });
+        }
+        return;
+      }
       case 'session_view_changed': {
         const revision = Number(event.payload?.revision ?? -1);
         if (!this.attached.has(sessionId)) return;
@@ -341,6 +509,7 @@ export class RexClient {
     const state: PaneState = {
       sessionId,
       blockId,
+      windowId: this.windowOf(blockId),
       label: block.label || block.flavor || blockId,
       pane,
       stream: null,
@@ -358,18 +527,8 @@ export class RexClient {
     });
 
     try {
-      let ticket = this.tickets.get(blockId);
-      this.tickets.delete(blockId);
-      if (!ticket) {
-        const result = await control.request<{ ticket: string }>('data.connect', {
-          session_id: sessionId,
-          block_id: blockId,
-          data_ref_id: TERMINAL_DATA_REF,
-          subprotocol: TERMINAL_SUBPROTOCOL,
-        });
-        ticket = result.ticket;
-      }
-      const stream = new TerminalStream(pane, control.dataUrl, ticket, {
+      let ticket: string | null = await this.freshTicket(sessionId, blockId);
+      const stream = new TerminalStream(pane, control.dataUrl, ticket ?? '', {
         onResize: (cols, rows) => {
           pane.resize(cols, rows, 0, 0);
           const current = this.panes.get(blockId);
@@ -391,6 +550,12 @@ export class RexClient {
           if (current) {
             current.exitCode = code;
             this.changed();
+            this.fanAlert({
+              pane: paneKey(current),
+              kind: 'terminal',
+              body: `종료 코드 ${code}`,
+              report: `${blockId}:exit:${code}`,
+            });
           }
         },
         onEnd: (reason) => {
@@ -405,7 +570,24 @@ export class RexClient {
           if (current) {
             current.problem = error.message;
             this.changed();
+            this.fanAlert({
+              pane: paneKey(current),
+              kind: 'error',
+              body: error.message,
+              report: `${blockId}:error:${error.message}`,
+            });
           }
+        },
+      }, {
+        // A stream that must send a new HELLO (its resume window lapsed or a RESUME was
+        // refused) gets a fresh ticket; the first HELLO reuses the one fetched above.
+        ticket: () => {
+          if (ticket) {
+            const held = ticket;
+            ticket = null;
+            return held;
+          }
+          return this.freshTicket(sessionId, blockId);
         },
       });
       state.stream = stream;
@@ -538,6 +720,70 @@ export class RexClient {
       });
   }
 
+  /**
+   * Send one activity poll and fan its answer out through `onActivityPoll`. The answer arrives
+   * in the shape `ActivityPoller.dispatch` takes: a snapshot, or the failure code.
+   */
+  async pollActivity(request: ActivityPollRequest): Promise<ActivityPollAnswer> {
+    const base = { requestId: request.id, kind: request.kind, blockId: request.blockId };
+    const control = this.control;
+    if (!control) return this.fanActivity({ ...base, snapshot: null, error: 'request_failed' });
+    try {
+      const answer = await control.request<Record<string, unknown>>(ACTIVITY_METHODS[request.kind], {
+        session_id: request.sessionId,
+        block_id: request.blockId,
+      });
+      const snapshot = activitySnapshot(request.kind, request.blockId, answer ?? {});
+      return this.fanActivity({ ...base, snapshot, error: null });
+    } catch (cause) {
+      const error = cause instanceof RexError ? cause.code : 'request_failed';
+      return this.fanActivity({ ...base, snapshot: null, error });
+    }
+  }
+
+  /** The ticket a stream's next HELLO offers: the cached bootstrap ticket, else a new one. */
+  private async freshTicket(sessionId: string, blockId: string): Promise<string> {
+    const held = this.tickets.get(blockId);
+    if (held) {
+      this.tickets.delete(blockId);
+      return held;
+    }
+    const control = this.requireControl();
+    const result = await control.request<{ ticket: string }>('data.connect', {
+      session_id: sessionId,
+      block_id: blockId,
+      data_ref_id: TERMINAL_DATA_REF,
+      subprotocol: TERMINAL_SUBPROTOCOL,
+    });
+    return result.ticket;
+  }
+
+  /** The window that shows `blockId` in the current view, when one does. */
+  private windowOf(blockId: string): string | null {
+    for (const window of this.view?.windows ?? []) {
+      for (const layer of window.layers) {
+        if (layer.blocks.some((block) => block.block_id === blockId)) return window.window_id;
+      }
+    }
+    return null;
+  }
+
+  private fanPrompt(event: PromptEvent): void {
+    for (const listener of this.promptListeners) listener(event);
+  }
+
+  private fanBlockEvent(event: ClientBlockEvent): void {
+    for (const listener of this.blockListeners) listener(event);
+  }
+
+  private fanActivity(answer: ActivityPollAnswer): ActivityPollAnswer {
+    for (const listener of this.activityListeners) listener(answer);
+    return answer;
+  }
+
+  private fanAlert(alert: Alert): void {
+    for (const listener of this.alertListeners) listener(alert);
+  }
   disconnect(): void {
     for (const blockId of [...this.panes.keys()]) this.disposePane(blockId);
     this.control?.close();
