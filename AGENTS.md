@@ -48,3 +48,10 @@ Rex sandbox on 127.0.0.1:47311, drive headless Chrome with a CDP script; see
 - Interaction must feel the same: same labels, same menu items, same focus order, same
   keyboard shortcuts as the Android build. Copy mode, palette, settings and pane chrome
   reuse the Android naming.
+- Every UI PR updates the rows it touches in `docs/design/gap-matrix.md` (element, reference
+  value or screenshot, measured web value, verdict, remaining diff) and attaches the
+  matching element captures. A PR that changes an element without a gap-matrix row is not
+  ready to merge.
+- Work element by element from `docs/design/elements.md`; a visual gap of ΔE > 2 or a
+  geometry/font difference beyond 1 px must be fixed or explicitly accepted in the matrix
+  with the reason.
