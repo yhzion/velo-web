@@ -231,9 +231,9 @@ export const sizes = {
   /** How far a selected cell stays inside its capsule. */
   cellInset: 3,
   /** An icon in a control. */
-  icon: 28,
+  icon: 23.8,
   /** An icon beside a header or inside a row. */
-  iconSmall: 20,
+  iconSmall: 17,
   /** A row of settings and a list row. */
   row: 60,
   /** A tab's row in the sidebar. */
@@ -263,24 +263,24 @@ export const sizes = {
   /** Between panes, and between panes and the screen's edge. */
   gap: 8,
   /** Between pane cards and adjacent chrome in the Compact style. */
-  gapCompact: 4,
+  gapCompact: 3.4,
   /** Inside an overlay, from its edge to its content. */
-  overlayPadding: 16,
+  overlayPadding: 13.6,
   /** A menu item's height. */
   menuItem: 48,
   /** The widest a menu grows. */
-  menuWidth: 285,
+  menuWidth: 242.25,
   /** The narrowest a menu is. */
-  menuMinWidth: 200,
+  menuMinWidth: 170,
   /** Above the first and under the last item of a menu, around its divider. */
-  menuPadding: 8,
+  menuPadding: 6.8,
   /** The widest a dialog grows. */
   dialogWidth: 386,
   /** The command palette's width and tallest height. */
-  paletteWidth: 420,
-  paletteHeight: 520,
+  paletteWidth: 357,
+  paletteHeight: 442,
   /** An overlay's distance from the window's edge and from its anchor. */
-  overlayMargin: 8,
+  overlayMargin: 6.8,
   /** The shadow under an overlay, as an elevation. */
   overlayShadow: 12,
   /** A switch's track. */
@@ -292,10 +292,10 @@ export const sizes = {
   sliderTrack: 4,
   sliderKnob: 28,
   /** A tab's offline icon and a tab's caption. */
-  statusIcon: 16,
+  statusIcon: 13.6,
   /** The rail's battery gauge and the line of its ring. */
   gauge: 46,
-  gaugeStroke: 4.3,
+  gaugeStroke: 3.66,
 } as const;
 
 /** Weights the type scale uses. */

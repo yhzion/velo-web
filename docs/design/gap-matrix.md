@@ -45,15 +45,16 @@ node scripts/visual/element-census.mjs --url http://127.0.0.1:41731/   # 열린 
 node scripts/visual/element-census.mjs --check         # 표/어휘 완전성 검사, 실패 시 exit 1
 ```
 
-기본 실행은 `index.html`과 `src/style.css`로 fixture를 만든다. fixture는 `index.html`의 셸을
-그대로 쓰고, 앱이 런타임에 만드는 동적 노드(세션 행·탭·패널 슬롯·패널 제목·오류 배지·스크롤
-배지·복사 힌트·패널 메뉴)를 같은 클래스와 대표 표시 상태로 넣는다. 그래서 Rex 서버 없이도 모든
-셸 요소를 측정할 수 있다. 고정 뷰포트에서 DOM rect별 PNG를 캡처하고 computed style을 읽는다.
+기본 실행은 `index.html`과 `src/style.css`, `src/term/view.css`로 fixture를 만든다. fixture는
+`index.html`의 셸을 그대로 쓰고, 앱이 런타임에 만드는 동적 노드(세션 행·탭·패널 슬롯·패널
+제목·오류 배지·스크롤 배지·복사 힌트·패널 메뉴)를 같은 클래스와 대표 표시 상태로 넣는다.
+그래서 Rex 서버 없이도 모든 셸 요소를 측정할 수 있다. 고정 뷰포트에서 DOM rect별 PNG를
+캡처하고 computed style을 읽는다.
 
 - `--url`은 실제 dev 표면을 잰다. 세션이 연결돼야 생기는 요소는 그 모드에서 `unimplemented`가
   된다(실제 상태를 반영한 정직한 판정).
-- `--tokens-only`는 `src/style.css`의 `--*` 값만 읽어 색 토큰 표를 갱신한다. 요소 표는 마지막
-  전체 실행 값을 유지한다.
+- `--tokens-only`는 `src/style.css`의 `--*` 값(별칭 사슬 포함)만 읽어 색 토큰 표를 갱신한다.
+  요소 표는 마지막 전체 실행 값을 유지한다.
 - JSON은 stdout으로 나가고(`--json`으로 파일 저장), 표는 이 문서의 `<!-- census:*:start/end -->`
   마커 사이만 다시 쓴다.
 - 기본 스크린샷 경로는 임시 디렉터리이며 실행 기록 블록에 적힌다. PR에는 `--shots`로 고른
@@ -65,19 +66,19 @@ node scripts/visual/element-census.mjs --check         # 표/어휘 완전성 �
 행 56/캡슐(12 시작·6 끝·12 간격), 세션 머리글 36+, 탭 스트립 30/글래스 타일 8, 툴바 72
 (12/12/10/6)로 정렬됐다. `sidebar.*`, `tabs.*`, `toolbar.*`는 모두 `match`다.
 
-남은 판정: `shell.body`는 문서 배경색이 `--v-backdrop`(검정)이라 chrome.surface와 ΔE 5.67
-(#54). 색 토큰 표는 `--bg`/`--surface`/`--border` 등이 hex가 아닌 `var()` 별칭이고 입력 배경이
-리터럴이라 `unimplemented`/`mismatch`이며 #54가 소유한다. 패널 쪽 기하는 #57이 소유한다:
-패널 슬롯 8(현재 4), paneFocus 2(현재 1), 메뉴 radius 32·min-width 170(현재 24·200), 배지
-11(스크롤백은 24), 메뉴 항목 radius 24(현재 0).
+현재 판정(2026-12-09): 40행이 모두 측정됐고 **match 39, acceptable 1(`pane.title`, #57 사유),
+mismatch 0, unimplemented 0**이다. 문서 배경은 `chrome.surface`(ΔE 0), 사이드바 배경은
+`--v-sidebar`(#54/#106), 패널 슬롯 8·카드 표면 `#0F1015`·hairline `#2B2C30`·배지 11·메뉴
+radius 32/min-width 170·메뉴 항목 radius 24가 Medium 토큰과 일치한다. 토큰 표의 `var()` 별칭도
+하네스가 사슬을 해석하므로 `unimplemented`가 없다.
 
 ## 요소별 실측 (fixture, 1440×900)
 
 <!-- census:elements:start -->
 | element | id | measured | verdict | Δ (web / reference) | follow-up |
 |---|---|---|---|---|---|
-| 문서 배경 | `shell.body` | 1440×900 @ 0,0 | `mismatch` | chrome.surface ΔE 5.67 (web #000000 / ref #0F1015); font-size 0.0px (13 / 13) | #54 |
-| 사이드바 | `sidebar` | 320×900 @ 0,0 | `match` | sidebar.surface ΔE 1.45 (web #101014 a0.00→#101014 / ref #0B0C11); width 0.0px (320 / 320); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30) | #55 |
+| 문서 배경 | `shell.body` | 1440×900 @ 0,0 | `match` | chrome.surface ΔE 0.00 (web #0f1015 / ref #0F1015); font-size 0.0px (13 / 13) | #54 |
+| 사이드바 | `sidebar` | 320×900 @ 0,0 | `match` | sidebar.surface ΔE 0.00 (web #0b0c11 / ref #0B0C11); width 0.0px (320 / 320); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30) | #55 |
 | 주소 입력 | `sidebar.address` | 224×48 @ 12,12 | `match` | chrome.text ΔE 0.00 (web #f5f8fe / ref #F5F8FE); chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
 | 연결 버튼 | `sidebar.connect` | 63×48 @ 244,12 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
 | 연결 상태 줄 | `sidebar.connection` | 295×15 @ 12,68 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (13 / 13) | #55 |
@@ -93,15 +94,15 @@ node scripts/visual/element-census.mjs --check         # 표/어휘 완전성 �
 | 툴바 | `toolbar` | 1120×72 @ 320,30 | `match` | chrome.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); gap 0.0px (8 / 8) | #55 |
 | 툴바 버튼 | `toolbar.button` | 69×48 @ 332,44 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
 | 패널 영역 | `panes` | 1120×798 @ 320,102 | `match` | backdrop.surface ΔE 0.00 (web #000000 / ref #000000) | #57 |
-| 패널 슬롯 여백 | `pane.slot` | 560×798 @ 320,102 | `mismatch` | padding -4.0px (4 / 8) | #57 |
-| 패널 카드 | `pane` | 552×790 @ 324,106 | `mismatch` | chrome.surface ΔE 5.67 (web #000000 / ref #0F1015); chrome.divider ΔE 6.75 (web #1d1e23 / ref #2B2C30); border-width 0.0px (1 / 1); radius 0.0px (16 / 16) | #57 |
-| 포커스 패널 | `pane.focused` | 552×790 @ 884,106 | `match` | paneFocus over pane fill ΔE 0.80 (web #5974ac a0.70→#000000 / ref #5975ac); border-width -1.0px (1 / 2) | #57 |
-| 패널 제목 줄 | `pane.title` | 550×25 @ 325,107 | `acceptable` | backdrop.surface ΔE 5.67 (web #0f1015 / ref #000000); textOnRaised ΔE 19.59 (web #8c8f94 / ref #C2C3C9); height -15.0px (25 / 40); font-size -1.0px (12 / 13) — accepted: 웹 제목 줄은 21px 단일 행이고 배경을 띄운다(Android 캡션 40dp는 타일·미니맵 포함, 지면은 검정); 재설계는 #57 | #57 |
-| 패널 오류 배지 | `pane.status` | 125×24 @ 333,863 | `mismatch` | danger ΔE 45.75 (web #ff9994 / ref #FF453A); danger ΔE 91.97 (web #444854 / ref #FF453A); radius 0.0px (11 / 11); font-size -1.0px (12 / 13) | #57 |
-| 스크롤백 배지 | `pane.scroll` | 70×24 @ 797,863 | `mismatch` | chrome.accent ΔE 53.66 (web #fcfeff / ref #7FA6F5); overlay.glass ΔE 0.00 (web #393d49 / ref #393D49); radius +13.0px (24 / 11); font-size -1.0px (12 / 13) | #57 |
-| 복사 모드 힌트 | `pane.copy-hint` | 322×35 @ 439,852 | `mismatch` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); overlay.glass ΔE 4.97 (web #2e323e / ref #393D49); overlay.accent ΔE 52.41 (web #444854 / ref #7FA6F5); radius 0.0px (24 / 24); font-size 0.0px (13 / 13) | #57 |
-| 패널 컨텍스트 메뉴 | `pane.menu` | 200×114 @ 325,107 | `mismatch` | overlay.surface ΔE 0.00 (web #2e323e / ref #2E323E); overlay.divider ΔE 0.00 (web #444854 / ref #444854); radius -8.0px (24 / 32); gap -6.8px (0 / 6.8); min-width +30.0px (200 / 170) | #57 |
-| 메뉴 항목 | `pane.menu-item` | 198×48 @ 326,116 | `mismatch` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); height 0.0px (48 / 48); radius -24.0px (0 / 24); font-size 0.0px (16 / 16) | #57 |
+| 패널 슬롯 여백 | `pane.slot` | 560×798 @ 320,102 | `match` | padding 0.0px (8 / 8) | #57 |
+| 패널 카드 | `pane` | 544×782 @ 328,110 | `match` | chrome.surface ΔE 0.00 (web #0f1015 / ref #0F1015); chrome.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); border-width 0.0px (1 / 1); radius 0.0px (16 / 16) | #57 |
+| 포커스 패널 | `pane.focused` | 544×782 @ 888,110 | `match` | paneFocus over pane fill ΔE 0.80 (web #5974ac a0.70→#000000 / ref #5975ac); border-width -1.0px (1 / 2) | #57 |
+| 패널 제목 줄 | `pane.title` | 542×25 @ 329,111 | `acceptable` | backdrop.surface ΔE 5.67 (web #0f1015 / ref #000000); textOnRaised ΔE 19.59 (web #8c8f94 / ref #C2C3C9); height -15.0px (25 / 40); font-size -1.0px (12 / 13) — accepted: 웹 제목 줄은 21px 단일 행이고 배경을 띄운다(Android 캡션 40dp는 타일·미니맵 포함, 지면은 검정); 재설계는 #57 | #57 |
+| 패널 오류 배지 | `pane.status` | 134×25 @ 337,858 | `match` | danger ΔE 0.00 (web #ff453a / ref #FF453A); danger ΔE 0.00 (web #ff453a / ref #FF453A); radius 0.0px (11 / 11); font-size 0.0px (13 / 13) | #57 |
+| 스크롤백 배지 | `pane.scroll` | 74×25 @ 789,858 | `match` | chrome.accent ΔE 0.00 (web #7fa6f5 / ref #7FA6F5); overlay.glass ΔE 0.00 (web #393d49 / ref #393D49); radius 0.0px (11 / 11); font-size 0.0px (13 / 13) | #57 |
+| 복사 모드 힌트 | `pane.copy-hint` | 322×35 @ 439,848 | `match` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); overlay.glass ΔE 0.00 (web #393d49 / ref #393D49); overlay.accent ΔE 0.00 (web #7fa6f5 / ref #7FA6F5); radius 0.0px (24 / 24); font-size 0.0px (13 / 13) | #57 |
+| 패널 컨텍스트 메뉴 | `pane.menu` | 170×118 @ 329,111 | `match` | overlay.surface ΔE 0.00 (web #2e323e / ref #2E323E); overlay.divider ΔE 0.00 (web #444854 / ref #444854); radius 0.0px (32 / 32); gap 0.0px (6.8 / 6.8); min-width 0.0px (170 / 170) | #57 |
+| 메뉴 항목 | `pane.menu-item` | 168×48 @ 330,119 | `match` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); height 0.0px (48 / 48); radius 0.0px (24 / 24); font-size 0.0px (16 / 16) | #57 |
 | 빈 상태 안내 | `empty` | 0×0 @ 0,0 | `match` | chrome.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (13 / 13) | #57 |
 <!-- census:elements:end -->
 
@@ -132,10 +133,10 @@ node scripts/visual/element-census.mjs --check         # 표/어휘 완전성 �
 | 비활성 버튼 | `.chrome-tool:disabled` | 48×48, glass+glassEdge, 글리프 #5F6064 | disabled는 glass 유지 + disabled 글리프 | `match` | — |
 | 행 상태 | `.chrome-row`, `.chrome-device`, `.chrome-tab-select` | hover selected / press glass+glassEdge / focus 2 px accent | Android에 hover/press/focus 없음 | `acceptable` | baseline gaps §3 규칙대로 같은 surface group 안에서만 파생 |
 
-census는 이 leaf 적용 전후 모두 `40 rows (match 18, acceptable 2, mismatch 9, unimplemented 11)`이다.
-chrome.ts가 index.html fixture에 마운트되지 않아 census 수치는 변하지 않으며, 이 leaf의 전후 증거는
-위 모듈 fixture 행과 PNG다. (13개 토큰 행이 `unimplemented`인 것은 `:root` 별칭 `--bg` 등이 하네스의
-색 추출 regex와 맞지 않는 기존 하네스 한계로, #71 표면 범위다.)
+census는 이 leaf 적용 전후 모두 `40 rows (match 18, acceptable 2, mismatch 9, unimplemented 11)`였다
+(#88 시점). chrome.ts가 index.html fixture에 마운트되지 않아 census 수치는 변하지 않았고, 이
+leaf의 증거는 위 모듈 fixture 행과 PNG다. 13개 토큰 행의 `unimplemented`는 `:root` 별칭
+`--bg` 등이 하네스의 색 추출 regex와 맞지 않던 한계로 #71 표면 범위였으며, #106에서 해소했다.
 
 ### PWA 업데이트 배너 실측 (#105)
 
@@ -152,25 +153,45 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 | 배너 설명 | `.velo-update-banner span` | 12 px, chrome.secondary #8C8F94 | type.caption 13, chrome.secondary | `acceptable` | 오버레이 밀도로 13→12 한 단계 축소(Android 대응 행 없음) |
 | 배너 액션 | `.velo-update-banner button` | 업데이트 74×25, 나중에 62×25, pill 24, glass+glassEdge, 13 px | radii.pill 24, chrome.glass/glassEdge | `acceptable` | 높이 25 vs control 48 — 배너 안 조밀 버튼, 웹 전용 |
 
+### 스타일 정리·토큰 단일화 실측 (#106)
+
+#54/#57이 남긴 잔여 판정을 정리했다. `src/style.css`의 패널 규칙(카드·제목·상태·스크롤·복사
+힌트·메뉴)을 삭제해 `src/term/view.css` 단독 소유로 만들고, 살아남은 view.css 값을 Medium
+토큰(카드 표면 `#0F1015`, hairline `#2B2C30`, 배지 11, 메뉴 radius 32/min-width 170/gap 6.8,
+메뉴 항목 radius 24)에 맞췄다. `--v-sidebar`가 색과 320 px 폭으로 겹쳐 선언돼 사이드바 배경이
+무효가 되던 별칭 충돌은 폭 변수를 `--v-sidebar-w`로 분리했고, 문서 배경은 `chrome.surface`로
+바꿨다. `src/design/tokens.ts`의 `sizes`는 `docs/design/tokens.json`의 `mediumDp`와 일치시켰다
+(`icon 23.8`, `iconSmall 17`, `overlayPadding 13.6`, `menuWidth 242.25`, `menuMinWidth 170`,
+`menuPadding 6.8`, `paletteWidth 357`, `paletteHeight 442`, `overlayMargin 6.8`,
+`statusIcon 13.6`, `gaugeStroke 3.66`). census는 fixture에 view.css를 링크하고 `var()` 별칭
+사슬을 해석하도록 고쳐, 토큰 행이 실제로 그려지는 색을 잰다.
+
+| 시점 | rows | match | acceptable | mismatch | unimplemented |
+|---|---|---|---|---|---|
+| #106 이전 | 40 | 18 | 2 | 9 | 11 |
+| #106 이후 | 40 | 39 | 1 | 0 | 0 |
+
+증거: `docs/visual/report/106/`(요소 PNG 26장, `census.json`). 남은 `acceptable` 행은
+`pane.title`의 기존 수용 사유(#57) 하나다.
 
 ## 토큰 차이 (현재 웹 `src/style.css` vs Velo dark)
 
 <!-- census:tokens:start -->
 | token | web | reference | ΔE | verdict | follow-up |
 |---|---|---|---|---|---|
-| `token.chrome.surface` | — | chrome.surface #0F1015 | 5.67 | `unimplemented` | #54 |
-| `token.chrome.selected` | — | chrome.selected #1D1E23 | 11.93 | `unimplemented` | #54 |
-| `token.chrome.divider` | — | chrome.divider #2B2C30 | 18.26 | `unimplemented` | #54 |
-| `token.chrome.text` | — | chrome.text #F5F8FE | 97.57 | `unimplemented` | #54 |
-| `token.chrome.secondary` | — | chrome.secondary #8C8F94 | 59.38 | `unimplemented` | #54 |
-| `token.chrome.accent` | — | chrome.accent #7FA6F5 | 81.38 | `unimplemented` | #54 |
-| `token.sidebar.surface` | #131318 (literal) — #sidebar의 리터럴(토큰 아님) | sidebar.surface #0B0C11 | 2.84 | `acceptable` | #54 |
-| `token.overlay.surface` | — — 웹은 오버레이에 chrome --surface 재사용 | overlay.surface #2E323E | 22.44 | `unimplemented` | #54 |
-| `token.chrome.glass` | — | chrome.glass #25282F | 16.86 | `unimplemented` | #54 |
-| `token.chrome.glassEdge` | — | chrome.glassEdge #424348 | 28.67 | `unimplemented` | #54 |
-| `token.overlay.divider` | — | overlay.divider #444854 | 31.62 | `unimplemented` | #54 |
-| `token.danger` | — | danger #FF453A | 102.16 | `unimplemented` | #54 |
-| `token.field.surface` | #0c0c10 (literal) — input/textarea 배경 리터럴 | chrome.glass #25282F | 13.05 | `mismatch` | #54 |
+| `token.chrome.surface` | #0f1015 (var(--bg)) | chrome.surface #0F1015 | 0.00 | `match` | #54 |
+| `token.chrome.selected` | #1d1e23 (var(--v-selected)) | chrome.selected #1D1E23 | 0.00 | `match` | #54 |
+| `token.chrome.divider` | #2b2c30 (var(--border)) | chrome.divider #2B2C30 | 0.00 | `match` | #54 |
+| `token.chrome.text` | #f5f8fe (var(--fg)) | chrome.text #F5F8FE | 0.00 | `match` | #54 |
+| `token.chrome.secondary` | #8c8f94 (var(--muted)) | chrome.secondary #8C8F94 | 0.00 | `match` | #54 |
+| `token.chrome.accent` | #7fa6f5 (var(--accent)) | chrome.accent #7FA6F5 | 0.00 | `match` | #54 |
+| `token.sidebar.surface` | #0b0c11 (var(--v-sidebar)) — tokens.ts: sidebar.surface | sidebar.surface #0B0C11 | 0.00 | `match` | #54 |
+| `token.overlay.surface` | #2e323e (var(--v-overlay)) — 오버레이 표면 토큰 | overlay.surface #2E323E | 0.00 | `match` | #54 |
+| `token.chrome.glass` | #25282f (var(--surface)) | chrome.glass #25282F | 0.00 | `match` | #54 |
+| `token.chrome.glassEdge` | #424348 (var(--v-glass-edge)) | chrome.glassEdge #424348 | 0.00 | `match` | #54 |
+| `token.overlay.divider` | #444854 (var(--v-divider-overlay)) | overlay.divider #444854 | 0.00 | `match` | #54 |
+| `token.danger` | #ff453a (var(--v-danger)) | danger #FF453A | 0.00 | `match` | #54 |
+| `token.field.surface` | #25282f (var(--v-glass)) — input/textarea는 chrome glass | chrome.glass #25282F | 0.00 | `match` | #54 |
 <!-- census:tokens:end -->
 
 ## 인벤토리 (최소본, #70 대기)
@@ -183,18 +204,18 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 | element | id | area | selector | reference | follow-up |
 |---|---|---|---|---|---|
 | 전역 배경 | `token.chrome.surface` | token | `var(--bg)` | chrome.surface #0F1015 | #54 |
-| 선택 필(pill) | `token.chrome.selected` | token | `var(--surface)` | chrome.selected #1D1E23 | #54 |
+| 선택 필(pill) | `token.chrome.selected` | token | `var(--v-selected)` | chrome.selected #1D1E23 | #54 |
 | 구분선(hairline) | `token.chrome.divider` | token | `var(--border)` | chrome.divider #2B2C30 | #54 |
 | 기본 텍스트 | `token.chrome.text` | token | `var(--fg)` | chrome.text #F5F8FE | #54 |
 | 보조 텍스트 | `token.chrome.secondary` | token | `var(--muted)` | chrome.secondary #8C8F94 | #54 |
 | 액센트 | `token.chrome.accent` | token | `var(--accent)` | chrome.accent #7FA6F5 | #54 |
-| 사이드바 배경 | `token.sidebar.surface` | token | `#131318` | sidebar.surface #0B0C11 | #54 |
-| 오버레이 표면 | `token.overlay.surface` | token | `var(--surface)` | overlay.surface #2E323E | #54 |
+| 사이드바 배경 | `token.sidebar.surface` | token | `var(--v-sidebar)` | sidebar.surface #0B0C11 | #54 |
+| 오버레이 표면 | `token.overlay.surface` | token | `var(--v-overlay)` | overlay.surface #2E323E | #54 |
 | 글래스 컨트롤 채움 | `token.chrome.glass` | token | `var(--surface)` | chrome.glass #25282F | #54 |
-| 글래스 테두리 | `token.chrome.glassEdge` | token | `var(--border)` | chrome.glassEdge #424348 | #54 |
-| 오버레이 구분선 | `token.overlay.divider` | token | `var(--border)` | overlay.divider #444854 | #54 |
-| 위험/오류 | `token.danger` | token | `var(--danger)` | danger #FF453A | #54 |
-| 입력 필드 채움 | `token.field.surface` | token | `#0c0c10` | chrome.glass #25282F | #54 |
+| 글래스 테두리 | `token.chrome.glassEdge` | token | `var(--v-glass-edge)` | chrome.glassEdge #424348 | #54 |
+| 오버레이 구분선 | `token.overlay.divider` | token | `var(--v-divider-overlay)` | overlay.divider #444854 | #54 |
+| 위험/오류 | `token.danger` | token | `var(--v-danger)` | danger #FF453A | #54 |
+| 입력 필드 채움 | `token.field.surface` | token | `var(--v-glass)` | chrome.glass #25282F | #54 |
 | 문서 배경 | `shell.body` | shell | `body` | chrome.surface #0F1015, type.caption 13px | #54 |
 | 사이드바 | `sidebar` | sidebar | `#sidebar` | sidebar.surface #0B0C11, sizes.sidebar 320px, sidebar.divider #2B2C30 | #55 |
 | 주소 입력 | `sidebar.address` | sidebar | `#address` | chrome.text #F5F8FE, chrome.glass #25282F, chrome.glassEdge #424348, radii.pill 24px, sizes.field 48px, type.body 16px | #55 |
@@ -244,7 +265,7 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 <!-- census:counts:start -->
 | rows | match | acceptable | mismatch | unimplemented |
 |---|---|---|---|---|
-| 40 | 18 | 2 | 9 | 11 |
+| 40 | 39 | 1 | 0 | 0 |
 <!-- census:counts:end -->
 
 ## 아직 재지 못한 것 (인벤토리 경계)
@@ -278,6 +299,7 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 | #54 | 디자인 토큰·전역 크롬 — 모든 `token.*`과 `shell.*` 행 |
 | #55 | 사이드바·탭·툴바 시각 골격 — `sidebar.*`, `tabs.*`, `toolbar.*` 행 |
 | #57 | 패널 크롬·복사 모드·메뉴 — `pane.*`, `panes`, `empty` 행 |
+| #106 | 스타일 정리·토큰 단일화 — `token.*`·`shell.*`·`pane.*` 잔여 mismatch 0 |
 | #59 | 안드로이드 실기 캡처 파이프라인과 픽셀 대조 |
 | #60 | 웹 비주얼 비교 하네스(dev 표면 자동 열기·diff) |
 | #70 | UI 요소 전수 인벤토리(id SSoT) |
@@ -286,11 +308,11 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 
 <!-- census:run:start -->
 <!-- 13 token rows, 27 element rows -->
-- 실행: `2026-12-09T00:39:23.665Z` (0.3s)
-- 소스: fixture: index.html + src/style.css
+- 실행: `2026-12-09T00:53:51.636Z` (1.4s)
+- 소스: fixture: index.html + src/style.css + src/term/view.css
 - 뷰포트: 1440×900, devicePixelRatio 1
 - 지표: CIE76 ΔE; 임계값 ΔE 2/4, 길이 1/2 px
 - Chrome: Chrome/158.0.8127.107
-- 스크린샷: 생략
+- 스크린샷: 26개 · `docs/visual/report/106`
 - 커맨드: `node scripts/visual/element-census.mjs`
 <!-- census:run:end -->

@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const STYLE = path.join(ROOT, 'src/style.css');
+const VIEW_STYLE = path.join(ROOT, 'src/term/view.css');
 const INDEX = path.join(ROOT, 'index.html');
 const MD = path.join(ROOT, 'docs/design/gap-matrix.md');
 const METRIC = 'CIE76';
@@ -122,18 +123,18 @@ const capsule = (prop = 'radius') => ({ prop, kind: 'capsule', token: 'Capsule (
 const INVENTORY = [
   // --- colour tokens read from src/style.css -------------------------------------------------
   { id: 'token.chrome.surface', element: '전역 배경', area: 'token', varName: '--bg', ref: [ref('chrome.surface', 'bg')], followUp: 54 },
-  { id: 'token.chrome.selected', element: '선택 필(pill)', area: 'token', varName: '--surface', ref: [ref('chrome.selected', 'bg')], followUp: 54 },
+  { id: 'token.chrome.selected', element: '선택 필(pill)', area: 'token', varName: '--v-selected', ref: [ref('chrome.selected', 'bg')], followUp: 54 },
   { id: 'token.chrome.divider', element: '구분선(hairline)', area: 'token', varName: '--border', ref: [ref('chrome.divider', 'bg')], followUp: 54 },
   { id: 'token.chrome.text', element: '기본 텍스트', area: 'token', varName: '--fg', ref: [ref('chrome.text', 'bg')], followUp: 54 },
   { id: 'token.chrome.secondary', element: '보조 텍스트', area: 'token', varName: '--muted', ref: [ref('chrome.secondary', 'bg')], followUp: 54 },
   { id: 'token.chrome.accent', element: '액센트', area: 'token', varName: '--accent', ref: [ref('chrome.accent', 'bg')], followUp: 54 },
-  { id: 'token.sidebar.surface', element: '사이드바 배경', area: 'token', varName: '--sidebar-bg', literal: '#131318', note: '#sidebar의 리터럴(토큰 아님)', ref: [ref('sidebar.surface', 'bg')], followUp: 54 },
-  { id: 'token.overlay.surface', element: '오버레이 표면', area: 'token', varName: '--surface', ref: [ref('overlay.surface', 'bg')], note: '웹은 오버레이에 chrome --surface 재사용', followUp: 54 },
+  { id: 'token.sidebar.surface', element: '사이드바 배경', area: 'token', varName: '--v-sidebar', note: 'tokens.ts: sidebar.surface', ref: [ref('sidebar.surface', 'bg')], followUp: 54 },
+  { id: 'token.overlay.surface', element: '오버레이 표면', area: 'token', varName: '--v-overlay', note: '오버레이 표면 토큰', ref: [ref('overlay.surface', 'bg')], followUp: 54 },
   { id: 'token.chrome.glass', element: '글래스 컨트롤 채움', area: 'token', varName: '--surface', ref: [ref('chrome.glass', 'bg')], followUp: 54 },
-  { id: 'token.chrome.glassEdge', element: '글래스 테두리', area: 'token', varName: '--border', ref: [ref('chrome.glassEdge', 'bg')], followUp: 54 },
-  { id: 'token.overlay.divider', element: '오버레이 구분선', area: 'token', varName: '--border', ref: [ref('overlay.divider', 'bg')], followUp: 54 },
-  { id: 'token.danger', element: '위험/오류', area: 'token', varName: '--danger', ref: [ref('danger', 'bg')], followUp: 54 },
-  { id: 'token.field.surface', element: '입력 필드 채움', area: 'token', varName: '--input-bg', literal: '#0c0c10', note: 'input/textarea 배경 리터럴', ref: [ref('chrome.glass', 'bg')], followUp: 54 },
+  { id: 'token.chrome.glassEdge', element: '글래스 테두리', area: 'token', varName: '--v-glass-edge', ref: [ref('chrome.glassEdge', 'bg')], followUp: 54 },
+  { id: 'token.overlay.divider', element: '오버레이 구분선', area: 'token', varName: '--v-divider-overlay', ref: [ref('overlay.divider', 'bg')], followUp: 54 },
+  { id: 'token.danger', element: '위험/오류', area: 'token', varName: '--v-danger', ref: [ref('danger', 'bg')], followUp: 54 },
+  { id: 'token.field.surface', element: '입력 필드 채움', area: 'token', varName: '--v-glass', note: 'input/textarea는 chrome glass', ref: [ref('chrome.glass', 'bg')], followUp: 54 },
 
   // --- shell ---------------------------------------------------------------------------------
   {
@@ -371,9 +372,22 @@ async function readTokens() {
   const css = await readFile(STYLE, 'utf8');
   const root = /:root\s*\{([\s\S]*?)\}/.exec(css);
   const scope = root ? root[1] : css;
+  const raw = new Map();
+  for (const match of scope.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)) {
+    if (!raw.has(match[1])) raw.set(match[1], match[2].trim());
+  }
+  // Resolve `var(--v-*)` alias chains so the token table measures the drawn colour.
+  const resolve = (name, depth = 0) => {
+    const value = raw.get(name);
+    if (!value || depth > 8) return null;
+    const alias = /^var\(\s*--([a-z0-9-]+)\s*\)$/.exec(value);
+    if (alias) return resolve(alias[1], depth + 1);
+    return /^#[0-9a-fA-F]{3,8}$/.test(value) ? value : null;
+  };
   const tokens = new Map();
-  for (const match of scope.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
-    if (!tokens.has(match[1])) tokens.set(match[1], match[2]);
+  for (const name of raw.keys()) {
+    const value = resolve(name);
+    if (value) tokens.set(name, value);
   }
   return { css, tokens };
 }
@@ -436,6 +450,7 @@ async function buildFixture() {
 <meta charset="utf-8">
 <title>velo-web element census fixture</title>
 <link rel="stylesheet" href="${pathToFileUrl(STYLE)}">
+<link rel="stylesheet" href="${pathToFileUrl(VIEW_STYLE)}">
 </head>
 <body>
 ${body}
@@ -1072,7 +1087,7 @@ async function main() {
   let elementResults = [];
   let shots = [];
   let chromeLabel = null;
-  let source = 'fixture: index.html + src/style.css';
+  let source = 'fixture: index.html + src/style.css + src/term/view.css';
   let cdp = null;
   let stopChrome = null;
 
@@ -1089,7 +1104,7 @@ async function main() {
     cdp = started.cdp;
     stopChrome = started.stop;
     chromeLabel = started.version['Browser'] ?? 'chrome';
-    source = options.url ? `dev surface: ${options.url}` : 'fixture: index.html + src/style.css';
+    source = options.url ? `dev surface: ${options.url}` : 'fixture: index.html + src/style.css + src/term/view.css';
     try {
       const rows = INVENTORY.filter((row) => row.area !== 'token');
       const measured = await measure(cdp, rows, options.viewport);
