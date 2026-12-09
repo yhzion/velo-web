@@ -105,6 +105,39 @@ node scripts/visual/element-census.mjs --check         # 표/어휘 완전성 �
 | 빈 상태 안내 | `empty` | 0×0 @ 0,0 | `match` | chrome.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (13 / 13) | #57 |
 <!-- census:elements:end -->
 
+### chrome 모듈 fixture 실측 (#88)
+
+`src/app/chrome.ts`는 앱 셸에 아직 마운트되지 않아 위 census 표(index.html + style.css)에는 잡히지
+않는다. 이 leaf의 시각 변경은 모듈 단독 fixture(`renderChromeFixture()`, 1440×900, 320 px 사이드바)를
+헤드리스 Chrome으로 실측한 아래 표로 판정한다. 증거 PNG: `docs/visual/report/88/`(`before-fixture`,
+`after-fixture`, `after-sidebar`, `after-workspace-chrome`, `after-control-focus`, `after-row-pressed`).
+
+| element | selector | measured (web) | reference (Medium) | verdict | remaining |
+|---|---|---|---|---|---|
+| 사이드바 툴바 | `.chrome-sidebar-toolbar` | 302×74, padding 12/12/10/6 | toolbar min 72, padding 12/12/10/6 (`Sidebar.kt:540`) | `match` | 74 = 52 캡슐 + 22 패딩, 최소 72 충족 |
+| 툴바 글래스 컨트롤 | `.chrome-sidebar-toolbar > .chrome-icon-btn` | 48×48, 캡슐, 아이콘 24, glass/glassEdge | control 48, icon 23.8 | `match` | 23.8→24 반올림 |
+| 글래스 캡슐 | `.chrome-tool-group` | 150×52, 셀 48, inset 3(패딩 2 + 보더 1) | capsule 52, control 48, cellInset 3 | `match` | — |
+| 업데이트 점 | `.chrome-has-badge::after` | 9 px + 2 px glass 링 | dot 9 (ringed in surface) | `match` | — |
+| This Device | `.chrome-device` | 302×53, 아이콘 20, 점 8 | 53, icon 20, mark 8 (`Sidebar.kt:1282-1298`) | `match` | — |
+| 원격 행 | `.chrome-remote-row` | 258×56, 아이콘 22, gap 12 | 56, icon 22, gap 12 (`Sidebar.kt:1339-1394`) | `match` | 폭은 사이드바 인셋에 따름 |
+| 세션 머리글 | `.chrome-session-row` | 200×44, 셰브론 17, 버튼 40×44/아이콘 17 | 44, iconSmall 17, 40×44 (`Sidebar.kt:1047-1089`) | `match` | — |
+| 탭 행 | `.chrome-tab-row` | 232×56, 타일 30 r8, 글리프 18 | tabRow 56, tabTile 30, tile 8, 0.6×30=18 | `match` | — |
+| 작업 점 | `.chrome-dots` | 23×5, 점 5 gap 4, 660 ms·지연 0/220/440, opacity .45–1 | `WorkingDots(5,4)`, 3×220 ms, alpha .45+.55 | `match` | 파형 10 샘플에서 최소 .45·최대 ≈1 확인 |
+| 대기 점 | `.chrome-waiting` | 9 px warning + 2 px surface 링 | dot 9, warning, ringed | `match` | — |
+| 음소거·오프라인 | `.chrome-muted svg`, `.chrome-offline svg` | 14×14 secondary | statusIcon 13.6 | `match` | 13.6→14 반올림 |
+| 탭 스트립 | `.chrome-tabstrip`, `.chrome-tab-select` | 40 컨테이너, 탭 30 | tabTile 30 (탭 캡슐) | `acceptable` | 웹 전용 윈도 스트립(Android에 대응 행 없음); 컨테이너 40은 X 히트 영역용 |
+| 스트립 닫기 | `.chrome-tab .chrome-tab-close` | 24×24, 아이콘 14 | Android 40×44 in 56 행 | `acceptable` | 30 px 스트립 안에 들어가도록 축소; 세션 탭 행의 X는 40×44 |
+| 워크스페이스 툴바 | `.chrome-workspace-toolbar` | 1082×72, divider | toolbar 72 | `match` | — |
+| 툴바 버튼 | `.chrome-tool` | 48×48, 아이콘 24, glass+glassEdge | control 48, icon 23.8, glass/glassEdge | `match` | hover glassSelected, press glass+accent rim, focus 2 px accent는 웹 파생(baseline gaps §3) |
+| 비활성 버튼 | `.chrome-tool:disabled` | 48×48, glass+glassEdge, 글리프 #5F6064 | disabled는 glass 유지 + disabled 글리프 | `match` | — |
+| 행 상태 | `.chrome-row`, `.chrome-device`, `.chrome-tab-select` | hover selected / press glass+glassEdge / focus 2 px accent | Android에 hover/press/focus 없음 | `acceptable` | baseline gaps §3 규칙대로 같은 surface group 안에서만 파생 |
+
+census는 이 leaf 적용 전후 모두 `40 rows (match 18, acceptable 2, mismatch 9, unimplemented 11)`이다.
+chrome.ts가 index.html fixture에 마운트되지 않아 census 수치는 변하지 않으며, 이 leaf의 전후 증거는
+위 모듈 fixture 행과 PNG다. (13개 토큰 행이 `unimplemented`인 것은 `:root` 별칭 `--bg` 등이 하네스의
+색 추출 regex와 맞지 않는 기존 하네스 한계로, #71 표면 범위다.)
+
+
 ## 토큰 차이 (현재 웹 `src/style.css` vs Velo dark)
 
 <!-- census:tokens:start -->
