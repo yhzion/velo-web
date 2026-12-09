@@ -36,6 +36,10 @@
 //! holds only the last close for an undo, so a batch of more than one leaves only that one
 //! restorable — the copy says so at the call site.
 //!
+//! A new pane is not created here: a pane is made by a split (`session.new_split`), which the
+//! split layer owns. This module creates sessions and tabs, and renames, moves, closes and
+//! restores the panes that already exist.
+//!
 //! Example: create a session and rename its tab.
 //!
 //! ```ts
