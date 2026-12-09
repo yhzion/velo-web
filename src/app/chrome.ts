@@ -728,19 +728,19 @@ button.chrome-tool.chrome-has-badge::after {
   width: 240px;
   flex: none;
   padding: var(--v-s8, 8px);
-  border: var(--v-edge, 1px) solid var(--v-divider);
+  border: var(--v-edge, 1px) solid var(--v-divider, #2b2c30);
   border-radius: var(--v-r-card, 16px);
-  background: var(--v-sidebar);
+  background: var(--v-sidebar, #0b0c11);
 }
 .chrome-fixture-workspace {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  border: var(--v-edge, 1px) solid var(--v-divider);
+  border: var(--v-edge, 1px) solid var(--v-divider, #2b2c30);
   border-radius: var(--v-r-card, 16px);
   overflow: hidden;
-  background: var(--v-chrome);
+  background: var(--v-chrome, #0f1015);
 }
 `;
 
