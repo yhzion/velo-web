@@ -716,6 +716,8 @@ export class App {
       }
     }
     this.empty.hidden = window !== null;
+    // #104 gives every pane its key/write host; the bar follows the focused pane.
+    this.keybar.setHost(this.focusedView()?.keyBarHost ?? IDLE_KEY_HOST);
 
     for (const [blockId, view] of this.views) {
       if (this.client.panes.has(blockId) && mounted.has(blockId)) continue;
