@@ -1,8 +1,9 @@
 //! The DOM key bar (#24): sticky modifiers with a double-tap lock, repeating edit keys, an arrow
-//! stick, macro keys kept in localStorage, and a paste key. Everything it sends goes through the
+//! stick, macro keys kept in the settings store, and a paste key. Everything it sends goes through the
 //! injected {@link KeyBarHost}, as Android key events, so the terminal view owns none of this.
 
 import { META_ALT, META_CTRL, META_SHIFT, type KeyInput } from './keys';
+import { LEGACY_KEYS, bindSettingsStorage } from '../app/settings-store';
 
 /** Where the bar sends what it makes: Android-encoded key events, and literal text for macros/paste. */
 export interface KeyBarHost {
@@ -12,13 +13,13 @@ export interface KeyBarHost {
   text(text: string): void;
 }
 
-/** The storage the bar reads and writes; `localStorage` unless one is given, `null` for memory only. */
+/** The storage the bar reads and writes; the shared settings store unless one is given, `null` for memory only. */
 export type KeyBarStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export interface KeyBarOptions {
   /** Keys in bar order, overriding the saved order. */
   keys?: readonly string[];
-  /** Storage override; omit for `localStorage`, pass `null` to keep macros in memory. */
+  /** Storage override; omit for the settings store, pass `null` to keep macros in memory. */
   storage?: KeyBarStorage | null;
   /** A second tap on a modifier locks it when it comes down this soon after the first left (300 ms, Android's). */
   doubleTapMs?: number;
@@ -48,8 +49,8 @@ export interface KeyMacro {
   source: string;
 }
 
-export const MACRO_STORAGE_KEY = 'velo-web:key-macros';
-export const KEY_ORDER_STORAGE_KEY = 'velo-web:keybar';
+export const MACRO_STORAGE_KEY = LEGACY_KEYS.keyMacros;
+export const KEY_ORDER_STORAGE_KEY = LEGACY_KEYS.keyOrder;
 
 export const MAX_MACROS = 32;
 export const MAX_MACRO_STEPS = 32;
@@ -273,12 +274,13 @@ export function writeMacros(storage: KeyBarStorage | null, macros: readonly KeyM
   }
 }
 
+/** The bar's storage over the shared settings store; a detached document keeps macros in memory. */
 function defaultStorage(doc: Document): KeyBarStorage | null {
-  try {
-    return doc.defaultView?.localStorage ?? null;
-  } catch {
-    return null;
-  }
+  if (!doc.defaultView) return null;
+  return bindSettingsStorage([
+    { key: MACRO_STORAGE_KEY, section: 'keyboard', field: 'macros' },
+    { key: KEY_ORDER_STORAGE_KEY, section: 'keyboard', field: 'order' },
+  ]);
 }
 
 const STYLE_ID = 'velo-keybar-style';
@@ -337,7 +339,7 @@ function ensureStyle(doc: Document): void {
 /**
  * The key bar: a toolbar of keys that sends Android key events through [host]. Modifier taps arm the
  * next key and a double tap locks them; held edit keys repeat; the arrow key is a stick that sends
- * the arrow the finger points at; macro keys are kept in localStorage and edited in a dialog.
+ * the arrow the finger points at; macro keys are kept in the settings store and edited in a dialog.
  */
 export class KeyBar {
   readonly root: HTMLDivElement;

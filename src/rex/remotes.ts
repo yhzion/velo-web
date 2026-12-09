@@ -1,4 +1,4 @@
-//! Remotes kept in localStorage: the servers this browser remembers, their label and icon,
+//! Remotes kept in the settings store: the servers this browser remembers, their label and icon,
 //! when each last connected, and whether the operator disconnected it on purpose.
 //!
 //! The file is versioned. Older shapes — a bare array, or the single address the connect form
@@ -6,10 +6,11 @@
 //! control locator, so a stored address is exactly what `RexClient.connect` accepts.
 
 import { locatorToControl } from './control';
+import { LEGACY_KEYS, bindSettingsStorage } from '../app/settings-store';
 
-export const REMOTES_KEY = 'velo-web:remotes';
+export const REMOTES_KEY = LEGACY_KEYS.remotes;
 /** The address the connect form remembered before remotes were stored. */
-export const LEGACY_ADDRESS_KEY = 'velo-web:address';
+export const LEGACY_ADDRESS_KEY = LEGACY_KEYS.address;
 export const REMOTES_VERSION = 1;
 
 export interface RemoteEntry {
@@ -246,12 +247,11 @@ export function loadRemotes(storage: RemoteStorage | null): RemoteEntry[] {
 }
 
 function browserStorage(): RemoteStorage | null {
-  try {
-    const storage = typeof window === 'undefined' ? null : window.localStorage;
-    return storage ?? null;
-  } catch {
-    return null;
-  }
+  if (typeof window === 'undefined') return null;
+  return bindSettingsStorage([
+    { key: REMOTES_KEY, section: 'remotes', field: 'list' },
+    { key: LEGACY_ADDRESS_KEY, section: 'ui', field: 'lastAddress' },
+  ]);
 }
 
 function clone(entry: RemoteEntry): RemoteEntry {

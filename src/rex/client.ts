@@ -25,6 +25,7 @@ import {
   type View,
   type Window,
 } from './types';
+import { readSettingsDocument, updateSettingsDocument } from '../app/settings-store';
 
 export type ClientStatus = 'idle' | 'connecting' | 'ready' | 'error';
 
@@ -68,15 +69,10 @@ export interface ActivityPollAnswer {
 }
 
 const TOKEN_PREFIX = 'velo-web:token:';
-const LAST_ADDRESS = 'velo-web:address';
 
+/** The address the connect form last used, kept in the settings store's `ui` section. */
 export function savedAddress(): string {
-  try {
-    return localStorage.getItem(LAST_ADDRESS) ?? '';
-
-  } catch {
-    return '';
-  }
+  return readSettingsDocument().ui.lastAddress;
 }
 /** `session.attach` answers with `{ client_id, view }`; older shapes answer with the view itself. */
 function isView(value: View | AttachEnvelope): value is View {
@@ -259,11 +255,7 @@ export class RexClient {
       });
       if (control.reconnectToken) saveToken(url, control.reconnectToken);
       this.clientId = control.clientId;
-      try {
-        localStorage.setItem(LAST_ADDRESS, address);
-      } catch {
-        // Storage may be unavailable; the field keeps the address this session.
-      }
+      updateSettingsDocument({ ui: { lastAddress: address } });
       await this.bootstrap();
       this.status = 'ready';
       this.changed();

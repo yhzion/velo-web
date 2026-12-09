@@ -1,5 +1,5 @@
-//! Web Notifications for pane activity: permission, per-pane rules/mute/read state in
-//! localStorage, deduplication, and the click→focus hand-off.
+//! Web Notifications for pane activity: permission, per-pane rules/mute/read state in the
+//! settings store, deduplication, and the click→focus hand-off.
 //!
 //! Background limits (parity row 38, documented for the settings screen):
 //! - Notifications exist only while this tab is alive. Closing it ends the Rex connection, so
@@ -17,7 +17,7 @@
 //! - Storage: private windows may refuse `localStorage`; rules then live in memory for the
 //!   session.
 //!
-//! localStorage `velo-web:notifications`, schema version 1:
+//! The `notifications.rules` field of `velo-web:settings`, schema version 1:
 //! ```json
 //! {
 //!   "version": 1,
@@ -33,7 +33,9 @@
 //! A missing `kinds` entry takes the default; unknown keys, a foreign version and unreadable
 //! JSON reset the state instead of throwing.
 
-export const NOTIFY_STORAGE_KEY = 'velo-web:notifications';
+import { LEGACY_KEYS, bindSettingsStorage } from './settings-store';
+
+export const NOTIFY_STORAGE_KEY = LEGACY_KEYS.notifications;
 const STORAGE_VERSION = 1;
 
 export const ALERT_KINDS = ['blocked', 'done', 'error', 'working', 'terminal'] as const;
@@ -92,7 +94,7 @@ export interface NotifyOptions {
   onFocus?: (pane: string) => void;
   /** The pane the person looks at while the page is visible; null when none is focused. */
   activePane?: () => string | null;
-  /** Persistence; defaults to `localStorage`, `null` keeps rules in memory. */
+  /** Persistence; defaults to the shared settings store, `null` keeps rules in memory. */
   storage?: NotificationStorage | null;
   /** Identical text met again within this window does not post; default 30 s. */
   dedupeMs?: number;
@@ -117,12 +119,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+/** The rule envelope's field in the shared settings store; memory when storage is unavailable. */
 function defaultStorage(): NotificationStorage | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    return null;
-  }
+  return bindSettingsStorage([
+    { key: NOTIFY_STORAGE_KEY, section: 'notifications', field: 'rules' },
+  ]);
 }
 
 function noteKey(pane: string, kind: AlertKind): string {
@@ -161,7 +162,7 @@ export function permissionHint(access: NotificationAccess): string {
 
 /**
  * The notification center of one page: what may post, what it told the person, and where a
- * click goes. A pane's rule, mute and read mark persist in localStorage; dedupe state is kept
+ * click goes. A pane's rule, mute and read mark persist in the settings store; dedupe state is
  * for the session, because a new page has its own notifications.
  */
 export class NotificationCenter {
