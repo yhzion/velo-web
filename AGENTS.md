@@ -32,3 +32,19 @@ Rex sandbox on 127.0.0.1:47311, drive headless Chrome with a CDP script; see
 - Keep the wasm ABI stable: ABI 2 exports live in velo-android/native/src/wasm.zig, not here.
 - PR body: `Closes #<issue>`, what changed, gates run, screenshot/evidence for UI.
 - Korean UI copy, English identifiers. Match existing code style.
+
+## Design fidelity (required for every UI change)
+
+- The reference is Velo for Android (velo-android Compose UI + docs/media screenshots).
+  Design tokens, type scale, spacing, corner radii, icon shapes and state colors come from
+  `docs/design/android-baseline.md` and `docs/design/tokens.json` once they land. Never
+  invent a color, spacing, radius, or icon when the baseline has one.
+- Dark chrome, dense terminal-first layout: sidebar 240 dp scaled, 1 px borders, 11–13 px
+  chrome text, monospace terminal, accent from the baseline. Match the Android hierarchy
+  (sidebar → tabs → toolbar → panes → status strips), not a new visual language.
+- Every UI PR states the reference screen or component it matches and attaches screenshots
+  of the web result next to the Android reference (or to the baseline tokens when no
+  screenshot exists), plus the diff when a visual harness exists.
+- Interaction must feel the same: same labels, same menu items, same focus order, same
+  keyboard shortcuts as the Android build. Copy mode, palette, settings and pane chrome
+  reuse the Android naming.
