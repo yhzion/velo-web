@@ -219,3 +219,148 @@ div.pane > .selection-handle.end::before {
 div.pane > .selection-handle[hidden] {
   display: none;
 }
+
+/* The find bar (#30/#104): the overlay strip under the title, full width, as the Android pane
+   search row sits above the key bar. Overlay surface and divider of the dark tokens. */
+div.pane > .pane-find {
+  flex: none;
+  padding: 6px 10px 4px;
+  background: #2e323e;
+  border-bottom: 1px solid #444854;
+}
+
+div.pane > .pane-find[hidden] {
+  display: none;
+}
+
+div.pane > .pane-find > .pane-find-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+div.pane > .pane-find .pane-find-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+  color: #fcfeff;
+  background: #0f1015;
+  border: 1px solid #444854;
+  border-radius: 11px;
+  outline: none;
+}
+
+div.pane > .pane-find .pane-find-input::placeholder {
+  color: #8c8f94;
+}
+
+div.pane > .pane-find .pane-find-input:focus {
+  border-color: #7fa6f5;
+}
+
+div.pane > .pane-find .pane-find-step,
+div.pane > .pane-find .pane-find-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: #fcfeff;
+  background: transparent;
+  border: 1px solid #444854;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+div.pane > .pane-find .pane-find-step:disabled {
+  color: #5c6068;
+  cursor: default;
+}
+
+div.pane > .pane-find .pane-find-step:hover:not(:disabled),
+div.pane > .pane-find .pane-find-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+div.pane > .pane-find .pane-find-step:focus-visible,
+div.pane > .pane-find .pane-find-close:focus-visible {
+  outline: 2px solid #7fa6f5;
+  outline-offset: -2px;
+}
+
+div.pane > .pane-find > .pane-find-status {
+  display: block;
+  min-height: 14px;
+  padding: 3px 2px 0;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #8c8f94;
+}
+
+/* An upload or download in flight: a glass pill with the running action and its Cancel. */
+div.pane > .pane-notice {
+  position: absolute;
+  right: 8px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #fcfeff;
+  background: #2e323e;
+  border: 1px solid #444854;
+  border-radius: 24px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  z-index: 8;
+}
+
+div.pane > .pane-notice[hidden] {
+  display: none;
+}
+
+div.pane > .pane-notice > .pane-notice-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+div.pane > .pane-notice > .pane-notice-cancel {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #fcfeff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid #444854;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+div.pane > .pane-notice > .pane-notice-cancel[hidden] {
+  display: none;
+}
+
+/* The file picker behind the menu's Upload item: never drawn, only clicked. */
+div.pane > .pane-file {
+  display: none;
+}
+
+/* A file dragged over the pane: the focus accent as a dashed inset edge. */
+div.pane.drop-target {
+  outline: 2px dashed rgba(127, 166, 245, 0.7);
+  outline-offset: -6px;
+}
+
+/* An app-mounted key bar (#24) docked at this pane's bottom edge. */
+div.pane > .velo-keybar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+}

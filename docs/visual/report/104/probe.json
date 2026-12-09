@@ -1,0 +1,22 @@
+{
+  "issue": 104,
+  "surface": "dev http://127.0.0.1:41744/ against a Rex sandbox at 127.0.0.1:47311, headless Chrome over CDP",
+  "creators": {
+    "terminalMethods": ["clear", "reset", "upload_begin", "download_begin", "write", "pwd", "title", "process"]
+  },
+  "checks": {
+    "linkScan": ["url:open-url:https://example.com/docs", "localhost:forward-port:localhost:3000/health", "file:download-file:/tmp/velo-upload-test.txt"],
+    "linkHoverCursor": "pointer",
+    "linkTap": "opens https://example.com/docs in a new target; the pane stays connected",
+    "find": { "queryExample": "2개 중 1번째", "matches": 2, "index": 0, "step": "11개 중 2번째" },
+    "menu": ["링크 열기", "링크 복사", "복사", "붙여넣기", "파일 업로드…", "화면 지우기", "터미널 초기화…", "전체 선택"],
+    "upload": { "sent": true, "serverTypedPath": "velo-upload-test.txt under /tmp/velo-web-rex/uploads/…" },
+    "download": { "saved": "velo-upload-test.txt", "bytes": "hello from the view upload probe\n" },
+    "clear": { "before": 311, "after": 303, "note": "keeps the current line, as terminal-actions documents" },
+    "reset": { "textAfter": "" },
+    "e2e": "8/8"
+  },
+  "screenshots": [
+    "link-hover.png", "find-bar.png", "find-next.png", "pane-menu.png", "upload.png", "clear.png", "download.png"
+  ]
+}

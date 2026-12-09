@@ -252,13 +252,30 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 
 | 표면 | 현재 상태 | 필요한 것 | 소유 |
 |---|---|---|---|
-| 키 바 `.velo-key-bar` | 모듈(`src/term/keybar.ts`)만 있고 화면에 마운트되지 않음 → `unimplemented` | 요소 id, 마운트 지점, 캡처 | #70/#60 (배선은 E6/E9) |
+| 키 바 `.velo-key-bar` | 모듈(`src/term/keybar.ts`) 구현, 마운트 지점은 `TerminalView.keyBarHost`/`mountKeyBar()` (#104) → 앱 셸 호출 대기 | 앱 셸(`src/app/app.ts`)의 마운트, 요소 id, 캡처 | #70/#60 (배선은 #102) |
 | 커맨드 팔레트 `.velo-palette*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | QR 페어링 `.velo-qr*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | 설정 `.velo-settings*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | 리모트 목록 `.vr*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | 컨텍스트 메뉴 `.velo-menu*` | 모듈 주입 CSS 구현, 패널 메뉴(`.pane-menu`)와 별개 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | 업데이트 배너 `.velo-update-banner` | 프로덕션 빌드에서 `src/main.ts`가 마운트, 대기 워커가 없으면 `display:none` → fixture 미포함 | fixture 주입 경로·`INVENTORY` 행 | #105 |
+
+## 패널 도구 (#104, 캔버스·동적 표면 — census 밖)
+
+링크·찾기·업로드·clear/reset 메뉴는 캔버스 위에 그리거나 세션 상태에 따라 생기는 표면이라
+`element-census`의 fixture가 잴 수 없다. 아래 값은 실제 Rex 샌드박스에 연결한 dev 표면
+(`127.0.0.1:41744`)을 CDP로 몰아 측정한 것이고, PNG는 `docs/visual/report/104/`에 있다.
+
+| 요소 | id | 기준(안드로이드) | 웹 실측 | 판정 | 증거 |
+|---|---|---|---|---|---|
+| 찾기 바 | `pane.find-bar` | `PaneSearchBar.kt`: 검색 필드 + 이전/다음 + 닫기, 상태 줄(`No matches`/`N of M`) | flex 행, overlay.surface #2E323E·divider #444854, 입력 13px, 상태 `2개 중 1번째`/`11개 중 2번째` | `match` | `find-bar.png`, `find-next.png` |
+| 일치 하이라이트 | `pane.find-match` | 코어가 선택을 옮긴다 | 화면 셀 위 accent tint 0.18(현재 0.42 + 2px accent underline), 셀 좌표 정합 | `acceptable` — wasm ABI의 `find`가 없어 화면 범위만 검색, 코어 선택 대신 오버레이 | `find-bar.png` |
+| 링크 밑줄 | `pane.link-underline` | `markLink`/`pressLink`: 링크 셀 밑줄, 탭이 연다 | hover 시 `cursor:pointer` + 링크 셀 2px accent 밑줄, 탭 700ms 유지 | `match` | `link-hover.png` |
+| 링크 열기 | `term.link` | `http(s)`/`mailto` 직접, 원격 loopback은 포워딩, 경로는 다운로드 | url→새 탭, localhost→`/forward/<port><path>`, file→data 스트림 다운로드 저장 | `match` | `link-hover.png`, `download.png` |
+| 패널 알림 | `pane.notice` | 업로드/다운로드 진행 알림 + 취소 | 하단 글래스 알약, 진행률·파일명·취소 | `match` | `upload.png` |
+| 업로드 | `pane.upload` | 클립보드/드롭/파일 선택 → `upload_begin` + bytes | 붙여넣기·드롭·메뉴 업로드 모두 `rex.data.bytes.v1`로 전송, 서버가 경로를 터미널에 입력(`uploaded: true`) | `match` | `upload.png` |
+| 메뉴(링크/지우기) | `pane.menu` | Open link / Copy link / Copy / Paste / Select all, 팔레트의 Clear·Reset | 링크 열기·링크 복사·복사·붙여넣기·파일 업로드·화면 지우기·터미널 초기화·전체 선택(8항목) | `match` | `pane-menu.png` |
+| clear / reset | `pane.clear` | `block_creator.list`의 clear/reset 게이트 | 능력 목록이 `clear`·`reset`을 줄 때만 노출, clear는 현재 줄 유지(311→303자), reset은 화면을 비움(0자) | `match` | `clear.png` |
 
 ## 요약
 
