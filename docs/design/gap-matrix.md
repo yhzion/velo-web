@@ -79,14 +79,14 @@ radius 32/min-width 170·메뉴 항목 radius 24가 Medium 토큰과 일치한�
 |---|---|---|---|---|---|
 | 문서 배경 | `shell.body` | 1440×900 @ 0,0 | `match` | chrome.surface ΔE 0.00 (web #0f1015 / ref #0F1015); font-size 0.0px (13 / 13) | #54 |
 | 사이드바 | `sidebar` | 320×900 @ 0,0 | `match` | sidebar.surface ΔE 0.00 (web #0b0c11 / ref #0B0C11); width 0.0px (320 / 320); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30) | #55 |
-| 주소 입력 | `sidebar.address` | 224×48 @ 12,12 | `match` | chrome.text ΔE 0.00 (web #f5f8fe / ref #F5F8FE); chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
+| 주소 입력 | `sidebar.address` | 170×48 @ 12,12 | `match` | chrome.text ΔE 0.00 (web #f5f8fe / ref #F5F8FE); chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
 | 연결 버튼 | `sidebar.connect` | 63×48 @ 244,12 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
 | 연결 상태 줄 | `sidebar.connection` | 295×15 @ 12,68 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (13 / 13) | #55 |
-| 세션 머리글 | `sidebar.sessions-head` | 295×48 @ 12,95 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (15 / 15) | #55 |
-| 새 세션 버튼 | `sidebar.new-session` | 31×48 @ 276,95 | `match` | sidebar.glass ΔE 0.00 (web #24262b / ref #24262B); radius 0.0px (24 / 24); height 0.0px (48 / 48) | #55 |
-| 세션 목록 | `sidebar.sessions` | 295×720 @ 12,151 | `match` | gap 0.0px (0 / 0) | #55 |
-| 세션 행 | `sidebar.session-row` | 295×56 @ 12,151 | `match` | sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9); height 0.0px (56 / 56); Capsule (h/2) r28.0/h2 28.0; font-size 0.0px (16 / 16) | #55 |
-| 선택된 세션 행 | `sidebar.session-row.selected` | 295×56 @ 12,263 | `match` | sidebar.selected ΔE 0.00 (web #191a1f / ref #191A1F); sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9) | #55 |
+| 세션 머리글 | `sidebar.sessions-head` | 295×48 @ 12,103 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (15 / 15) | #55 |
+| 새 세션 버튼 | `sidebar.new-session` | 31×48 @ 276,103 | `match` | sidebar.glass ΔE 0.00 (web #24262b / ref #24262B); radius 0.0px (24 / 24); height 0.0px (48 / 48) | #55 |
+| 세션 목록 | `sidebar.sessions` | 295×712 @ 12,159 | `match` | gap 0.0px (0 / 0) | #55 |
+| 세션 행 | `sidebar.session-row` | 295×56 @ 12,159 | `match` | sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9); height 0.0px (56 / 56); Capsule (h/2) r28.0/h2 28.0; font-size 0.0px (16 / 16) | #55 |
+| 선택된 세션 행 | `sidebar.session-row.selected` | 295×56 @ 12,271 | `match` | sidebar.selected ΔE 0.00 (web #191a1f / ref #191A1F); sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9) | #55 |
 | 사이드바 하단 | `sidebar.foot` | 295×9 @ 12,879 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); font-size 0.0px (13 / 13) | #55 |
 | 탭 스트립 | `tabs` | 1120×30 @ 320,0 | `match` | min-height 0.0px (30 / 30) | #55 |
 | 탭(비활성) | `tabs.tab` | 55×30 @ 328,0 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); height 0.0px (30 / 30); radius 0.0px (8 / 8); font-size 0.0px (16 / 16) | #55 |
@@ -252,12 +252,12 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 
 | 표면 | 현재 상태 | 필요한 것 | 소유 |
 |---|---|---|---|
-| 키 바 `.velo-key-bar` | 모듈(`src/term/keybar.ts`) 구현, 마운트 지점은 `TerminalView.keyBarHost`/`mountKeyBar()` (#104) → 앱 셸 호출 대기 | 앱 셸(`src/app/app.ts`)의 마운트, 요소 id, 캡처 | #70/#60 (배선은 #102) |
-| 커맨드 팔레트 `.velo-palette*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
-| QR 페어링 `.velo-qr*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
-| 설정 `.velo-settings*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
-| 리모트 목록 `.vr*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
-| 컨텍스트 메뉴 `.velo-menu*` | 모듈 주입 CSS 구현, 패널 메뉴(`.pane-menu`)와 별개 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
+| 키 바 `.velo-keybar*` | 앱 셸이 `#keybar-host`에 `KeyBar`를 마운트하고 포커스 패널의 `TerminalView.keyBarHost`(#104)로 전환 | INVENTORY 행(#70), 키 상태 캡처 | #70/#60 |
+| 커맨드 팔레트 `.velo-palette*` | Ctrl+Shift+P·사이드바 버튼으로 열림, 세션·탭·원격·액션 검색 | INVENTORY 행(#70) | #70/#60 |
+| QR 페어링 `.velo-qr*` | 사이드바 QR 버튼 / 주소 입력 옆 QR로 열림 | INVENTORY 행(#70) | #70/#60 |
+| 설정 `.velo-settings*` | 사이드바 설정 버튼으로 열림 | INVENTORY 행(#70) | #70/#60 |
+| 리모트 목록 `.vr*` | 사이드바 '원격 관리'·'+ 원격 추가'로 열림 | INVENTORY 행(#70) | #70/#60 |
+| 컨텍스트 메뉴 `.velo-menu*` | 세션 행·탭 우클릭으로 열림(패널 메뉴 `.pane-menu`와 별개) | INVENTORY 행(#70) | #70/#60 |
 | 업데이트 배너 `.velo-update-banner` | 프로덕션 빌드에서 `src/main.ts`가 마운트, 대기 워커가 없으면 `display:none` → fixture 미포함 | fixture 주입 경로·`INVENTORY` 행 | #105 |
 
 ## 패널 도구 (#104, 캔버스·동적 표면 — census 밖)
@@ -277,6 +277,30 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 | 메뉴(링크/지우기) | `pane.menu` | Open link / Copy link / Copy / Paste / Select all, 팔레트의 Clear·Reset | 링크 열기·링크 복사·복사·붙여넣기·파일 업로드·화면 지우기·터미널 초기화·전체 선택(8항목) | `match` | `pane-menu.png` |
 | clear / reset | `pane.clear` | `block_creator.list`의 clear/reset 게이트 | 능력 목록이 `clear`·`reset`을 줄 때만 노출, clear는 현재 줄 유지(311→303자), reset은 화면을 비움(0자) | `match` | `clear.png` |
 
+
+## E12 앱 셸 배선 (#102)
+
+2026-12-09에 앱 셸(`src/app/app.ts`, `index.html`)이 위 모듈을 실제 화면에 연결했다. 연결→
+세션→탭→패널→입력 흐름과 connect/status/pane 동작은 그대로이고 e2e 8/8이 통과한다. 배선된
+표면과 캡처(모두 `docs/visual/report/102/`):
+
+| 표면 | 여는 경로 | 캡처 |
+|---|---|---|
+| 원격 관리(#14) | 사이드바 '원격 관리' / '+ 원격 추가' | `remotes.png` |
+| QR 페어링(#16) | 사이드바 'QR로 연결', 주소 입력 옆 QR | `qr.png` |
+| 설정(#15) | 사이드바 톱니 | `settings.png` |
+| 커맨드 팔레트(#39·#40) | Ctrl+Shift+P, 사이드바 터미널 버튼 | `palette.png` |
+| 세션·창 메뉴(#20·#18) | 세션 행·탭 우클릭 | `window-menu.png` |
+| 미니맵·전체 화면(#22) | 툴바 눈 버튼(포커스 패널) | `minimap.png` |
+| 활동(#32) | 사이드바 눈 버튼 | `activity.png` |
+| 복사 모드 툴바 | 툴바 복사 버튼·Ctrl+Shift+F10 | `copy-mode.png` |
+| 키 바(#24) | `#keybar-host` 마운트, 포커스 패널의 `TerminalView.keyBarHost`(#104) | `shell-connected.png` |
+
+Rex 이벤트는 #103의 훅을 그대로 쓴다: `onPrompt`→프롬프트 오버레이, `onBlockEvent`·
+`onActivityPoll`→활동 상태·배지, `onAlert`→알림 센터. 알림·요청 폴링은 앱이 자체 소켓을
+만들지 않고 `RexClient`의 `request`/`pollActivity`를 통과한다.
+
+
 ## 요약
 
 <!-- census:counts:start -->
@@ -287,12 +311,13 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 
 ## 아직 재지 못한 것 (인벤토리 경계)
 
-- **오버레이 화면**: 팔레트·QR·설정·리모트·키맵 메뉴는 각 모듈이 `<style>`을 주입한다. #70이
-  요소 id를 정의하고 #60이 dev 표면에서 여는 경로를 만들면 행을 추가한다. 현재 표에 없다고
-  구현이 없다는 뜻은 아니다.
+- **오버레이 화면**: 앱 셸(#102)이 팔레트·QR·설정·리모트·키 바·컨텍스트 메뉴를 실제로 연다.
+  각 모듈이 `<style>`을 주입하므로 `INVENTORY` 행(요소 id·여는 경로)은 #70/#60이 소유한다.
+  현재 표에 없다고 구현이 없다는 뜻은 아니다.
 - **라벨·상호작용**: 자동 검사는 색·치수·폰트만 잰다. 다음은 산문으로 남긴다: 세션 행의 타일·
   상태 점·부제(Android `TabListRow`)가 웹에는 없음, 상단 탭 스트립은 Android에 없는 웹 고유
-  크롬 행, 패널 캡션의 타일·미니맵·줌 라벨 없음, 키 바 없음, 패널 메뉴 항목의 아이콘·구분선 없음.
+  크롬 행, 패널 메뉴 항목의 아이콘·구분선 없음. 미니맵은 `전체 화면 n/m` 라벨을, 키 바는
+  툴바 역할과 매크로 편집기를 갖는다.
 - **안드로이드 픽셀 대조**: #59의 실기 캡처가 붙기 전까지는 토큰·치수 기준 비교만 한다. 캡처가
   붙으면 행의 `reference`에 캡처 파일·좌표를 추가한다.
 
@@ -325,11 +350,11 @@ PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 
 
 <!-- census:run:start -->
 <!-- 13 token rows, 27 element rows -->
-- 실행: `2026-12-09T00:53:51.636Z` (1.4s)
+- 실행: `2026-12-09T01:09:44.503Z` (0.3s)
 - 소스: fixture: index.html + src/style.css + src/term/view.css
 - 뷰포트: 1440×900, devicePixelRatio 1
 - 지표: CIE76 ΔE; 임계값 ΔE 2/4, 길이 1/2 px
 - Chrome: Chrome/158.0.8127.107
-- 스크린샷: 26개 · `docs/visual/report/106`
+- 스크린샷: 생략
 - 커맨드: `node scripts/visual/element-census.mjs`
 <!-- census:run:end -->

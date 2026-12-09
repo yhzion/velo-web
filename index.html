@@ -5,15 +5,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Velo Web</title>
+    <style>
+      /* The app shell's regions. The chrome components, key bar, palette, settings and prompts
+         inject their own styles; these rules only place their hosts and keep the sidebar's
+         toolbar / remote list / session list sharing one column. */
+      #app { min-height: 0; }
+      #sidebar { position: relative; overflow: hidden; }
+      #sidebar-chrome { flex: 0 1 auto; min-height: 0; max-height: 46%; overflow-y: auto; }
+      #sessions-head, #sessions { flex: none; }
+      #sessions { flex: 1 1 auto; min-height: 0; max-height: none; }
+      #qr-connect { min-height: var(--v-control); padding: 0 var(--v-s12); }
+      #remotes-panel {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        gap: var(--v-s8);
+        min-height: 0;
+        padding: var(--v-s12);
+        background: #0b0c11;
+        overflow-y: auto;
+      }
+      #remotes-panel[hidden] { display: none; }
+      #remotes-panel .remotes-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--v-s8);
+      }
+      #remotes-ui { min-height: 0; }
+      #toolbar { padding: 0; }
+      #toolbar .chrome-workspace-toolbar { flex: 1; }
+      /* The legacy shell's glass rules target #toolbar buttons; chrome draws its own capsules. */
+      #toolbar .chrome-workspace-toolbar button {
+        min-height: 0;
+        padding: 0;
+        font-size: inherit;
+      }
+      #tabs .chrome-tabstrip { flex: 1; min-width: 0; }
+      #keybar-host { flex: none; background: var(--v-chrome); border-top: var(--v-edge) solid var(--v-divider); }
+      #keybar-host:empty { display: none; }
+      #minimap {
+        position: absolute;
+        right: var(--v-s12);
+        bottom: var(--v-s12);
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        gap: var(--v-s4);
+        padding: var(--v-s8);
+        background: var(--v-overlay);
+        color: var(--v-text-overlay);
+        border: var(--v-edge) solid var(--v-divider-overlay);
+        border-radius: var(--v-r-group);
+        box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+      }
+      #minimap[hidden] { display: none; }
+      #minimap .minimap-label { font-size: var(--v-font-micro); line-height: var(--v-line-micro); }
+      #minimap .minimap-grid { position: relative; width: 168px; height: 100px; }
+      #minimap .minimap-cell {
+        position: absolute;
+        padding: 0;
+        border: var(--v-edge) solid var(--v-divider-overlay);
+        border-radius: 4px;
+        background: var(--v-glass-overlay);
+      }
+      #minimap .minimap-cell[aria-current='true'] {
+        border-color: var(--v-accent);
+        background: var(--v-glass-selected);
+      }
+      #minimap .minimap-cell[data-unread='true'] { border-color: var(--v-warning); }
+      #activity-panel {
+        position: absolute;
+        top: calc(var(--v-toolbar-min) + var(--v-s12));
+        right: var(--v-s12);
+        bottom: var(--v-s12);
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        gap: var(--v-s8);
+        width: min(320px, 40vw);
+        padding: var(--v-s12);
+        background: var(--v-sheet);
+        border: var(--v-edge) solid var(--v-divider);
+        border-radius: var(--v-r-card);
+        overflow-y: auto;
+      }
+      #activity-panel[hidden] { display: none; }
+      #activity-panel .activity-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--v-text);
+        font-size: var(--v-font-header);
+      }
+      #activity-panel .activity-group { display: flex; flex-direction: column; gap: 2px; }
+      #activity-panel .activity-group-title {
+        color: var(--v-secondary);
+        font-size: var(--v-font-section);
+        text-transform: uppercase;
+        letter-spacing: var(--v-tracking-eyebrow);
+      }
+      #activity-panel .activity-row {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        width: 100%;
+        padding: 6px 8px;
+        text-align: left;
+        background: transparent;
+        border-color: transparent;
+        border-radius: var(--v-r-tile);
+        color: var(--v-text);
+      }
+      #activity-panel .activity-row:hover { background: var(--v-selected); border-color: var(--v-divider); }
+      #activity-panel .activity-row[data-unread='true'] { border-color: var(--v-accent); }
+      #activity-panel .activity-row strong { font-weight: var(--v-weight-medium); }
+      #activity-panel .activity-row small { color: var(--v-secondary); font-size: var(--v-font-micro); }
+      #activity-panel .activity-empty { color: var(--v-secondary); font-size: var(--v-font); }
+    </style>
   </head>
   <body>
     <div id="app">
       <aside id="sidebar">
         <form id="connect-form" autocomplete="off">
           <input id="address" name="address" spellcheck="false" placeholder="https://rex.example.ts.net" aria-label="Rex 서버 주소" />
+          <button type="button" id="qr-connect" title="QR로 연결" aria-label="QR로 연결">QR</button>
           <button type="submit" id="connect-button">연결</button>
         </form>
         <div id="connection" role="status">연결되지 않음</div>
+        <div id="sidebar-chrome"></div>
         <div id="sessions-head">
           <span>세션</span>
           <button type="button" id="new-session" title="새 세션" aria-label="새 세션">+</button>
@@ -22,6 +144,13 @@
         <div id="sidebar-foot">
           <span id="remote-address"></span>
           <button type="button" id="disconnect" hidden>연결 해제</button>
+        </div>
+        <div id="remotes-panel" hidden aria-label="원격 관리">
+          <div class="remotes-panel-head">
+            <strong>원격 관리</strong>
+            <button type="button" id="remotes-close" aria-label="원격 관리 닫기">닫기</button>
+          </div>
+          <div id="remotes-ui"></div>
         </div>
       </aside>
       <main id="workspace">
@@ -38,6 +167,9 @@
         </div>
         <div id="panes"></div>
         <div id="empty" hidden>서버에 연결하고 세션을 고르세요.</div>
+        <div id="minimap" hidden></div>
+        <div id="activity-panel" hidden aria-label="활동"></div>
+        <div id="keybar-host"></div>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>
