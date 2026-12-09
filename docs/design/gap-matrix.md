@@ -61,15 +61,15 @@ node scripts/visual/element-census.mjs --check         # 표/어휘 완전성 �
 
 ## 현재 시드 결과 (요약)
 
-색 토큰: `chrome.surface` ΔE 0.76(`match`), `selected` 3.30 / `divider` 3.60 / `sidebar.surface`
-2.84(`acceptable` 밴드), `chrome.text` 6.28 / `chrome.secondary` 6.17 / `accent` 39.19 /
-`overlay.surface` 12.08(`mismatch`). 웹은 오버레이에 `--surface`를 재사용하고 accent가 청록이라
-Velo의 파랑과 크게 벌어진다. `--border`는 glass edge/overlay divider보다도 어둡다.
-또 `#sidebar`, input 배경, 패널 채움 등이 토큰이 아닌 리터럴이다.
+셸 기하(#55·#87): 사이드바 320(Medium), 글래스 컨트롤(주소·연결·새 세션·툴바 버튼) 48, 세션
+행 56/캡슐(12 시작·6 끝·12 간격), 세션 머리글 36+, 탭 스트립 30/글래스 타일 8, 툴바 72
+(12/12/10/6)로 정렬됐다. `sidebar.*`, `tabs.*`, `toolbar.*`는 모두 `match`다.
 
-치수: 사이드바 240 px vs 기준 320, 컨트롤 높이 ≈30 vs 48, 버튼/필드 radius 6 vs pill 24, 세션 행
-높이 ≈28 vs 최소 56, 패널 radius 0 vs 16, 포커스 테두리 1 vs 2, 캡션 줄 21 vs 40, 메뉴 radius 6 vs
-overlay 32. 판정은 `mismatch`이며 각각 #55(사이드바·탭·툴바), #57(패널·메뉴·힌트)가 소유한다.
+남은 판정: `shell.body`는 문서 배경색이 `--v-backdrop`(검정)이라 chrome.surface와 ΔE 5.67
+(#54). 색 토큰 표는 `--bg`/`--surface`/`--border` 등이 hex가 아닌 `var()` 별칭이고 입력 배경이
+리터럴이라 `unimplemented`/`mismatch`이며 #54가 소유한다. 패널 쪽 기하는 #57이 소유한다:
+패널 슬롯 8(현재 4), paneFocus 2(현재 1), 메뉴 radius 32·min-width 170(현재 24·200), 배지
+11(스크롤백은 24), 메뉴 항목 radius 24(현재 0).
 
 ## 요소별 실측 (fixture, 1440×900)
 
@@ -77,31 +77,31 @@ overlay 32. 판정은 `mismatch`이며 각각 #55(사이드바·탭·툴바), #5
 | element | id | measured | verdict | Δ (web / reference) | follow-up |
 |---|---|---|---|---|---|
 | 문서 배경 | `shell.body` | 1440×900 @ 0,0 | `mismatch` | chrome.surface ΔE 5.67 (web #000000 / ref #0F1015); font-size 0.0px (13 / 13) | #54 |
-| 사이드바 | `sidebar` | 240×900 @ 0,0 | `mismatch` | sidebar.surface ΔE 0.00 (web #0b0c11 / ref #0B0C11); width -80.0px (240 / 320); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30) | #55 |
-| 주소 입력 | `sidebar.address` | 157×27 @ 12,12 | `mismatch` | chrome.text ΔE 0.00 (web #f5f8fe / ref #F5F8FE); chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height -21.0px (27 / 48); font-size -3.0px (13 / 16) | #55 |
-| 연결 버튼 | `sidebar.connect` | 50×27 @ 177,12 | `mismatch` | chrome.glass ΔE 65.90 (web #63a2f6 / ref #25282F); chrome.glassEdge ΔE 28.67 (web #000000 a0.00→#000000 / ref #424348); radius 0.0px (24 / 24); height -21.0px (27 / 48); font-size -3.0px (13 / 16) | #55 |
-| 연결 상태 줄 | `sidebar.connection` | 215×14 @ 12,47 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size -1.0px (12 / 13) | #55 |
-| 세션 머리글 | `sidebar.sessions-head` | 215×16 @ 12,73 | `mismatch` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size -3.0px (12 / 15) | #55 |
-| 새 세션 버튼 | `sidebar.new-session` | 28×16 @ 199,73 | `mismatch` | sidebar.glass ΔE 1.71 (web #25282f / ref #24262B); radius 0.0px (24 / 24); height -32.0px (16 / 48) | #55 |
-| 세션 목록 | `sidebar.sessions` | 215×774 @ 12,97 | `acceptable` | gap +2.0px (2 / 0) | #55 |
-| 세션 행 | `sidebar.session-row` | 215×25 @ 12,97 | `mismatch` | sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9); height -31.0px (25 / 56); Capsule (h/2) r24.0/h2 12.5; font-size -3.0px (13 / 16) | #55 |
-| 선택된 세션 행 | `sidebar.session-row.selected` | 215×25 @ 12,151 | `match` | sidebar.selected ΔE 0.00 (web #191a1f / ref #191A1F); sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9) | #55 |
-| 사이드바 하단 | `sidebar.foot` | 215×9 @ 12,879 | `acceptable` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); font-size -2.0px (11 / 13) | #55 |
-| 탭 스트립 | `tabs` | 1200×34 @ 240,0 | `mismatch` | min-height +4.0px (34 / 30) | #55 |
-| 탭(비활성) | `tabs.tab` | 50×26 @ 248,8 | `mismatch` | chrome.glass ΔE 11.62 (web #101014 a0.00→#101014 / ref #25282F); height -4.0px (26 / 30); radius 0.0px (8 / 8); font-size -3.0px (13 / 16) | #55 |
-| 탭(활성) | `tabs.tab.active` | 50×26 @ 302,8 | `mismatch` | chrome.glassSelected ΔE 14.43 (web #1d1e23 / ref #3A3D44); chrome.onGlass ΔE 0.00 (web #f5f8fe / ref #F5F8FE) | #55 |
-| 툴바 | `toolbar` | 1200×42 @ 240,34 | `mismatch` | chrome.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); gap -4.0px (4 / 8) | #55 |
-| 툴바 버튼 | `toolbar.button` | 54×25 @ 248,42 | `mismatch` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height -23.0px (25 / 48); font-size -3.0px (13 / 16) | #55 |
-| 패널 영역 | `panes` | 1200×824 @ 240,76 | `match` | backdrop.surface ΔE 0.00 (web #000000 / ref #000000) | #57 |
-| 패널 슬롯 여백 | `pane.slot` | 600×824 @ 240,76 | `mismatch` | padding -4.0px (4 / 8) | #57 |
-| 패널 카드 | `pane` | 592×816 @ 244,80 | `mismatch` | chrome.surface ΔE 5.67 (web #000000 / ref #0F1015); chrome.divider ΔE 6.75 (web #1d1e23 / ref #2B2C30); border-width 0.0px (1 / 1); radius 0.0px (16 / 16) | #57 |
-| 포커스 패널 | `pane.focused` | 592×816 @ 844,80 | `match` | paneFocus over pane fill ΔE 0.80 (web #5974ac a0.70→#000000 / ref #5975ac); border-width -1.0px (1 / 2) | #57 |
-| 패널 제목 줄 | `pane.title` | 590×25 @ 245,81 | `acceptable` | backdrop.surface ΔE 5.67 (web #0f1015 / ref #000000); textOnRaised ΔE 19.59 (web #8c8f94 / ref #C2C3C9); height -15.0px (25 / 40); font-size -1.0px (12 / 13) — accepted: 웹 제목 줄은 21px 단일 행이고 배경을 띄운다(Android 캡션 40dp는 타일·미니맵 포함, 지면은 검정); 재설계는 #57 | #57 |
-| 패널 오류 배지 | `pane.status` | 125×24 @ 253,863 | `mismatch` | danger ΔE 45.75 (web #ff9994 / ref #FF453A); danger ΔE 91.97 (web #444854 / ref #FF453A); radius 0.0px (11 / 11); font-size -1.0px (12 / 13) | #57 |
-| 스크롤백 배지 | `pane.scroll` | 70×24 @ 757,863 | `mismatch` | chrome.accent ΔE 53.66 (web #fcfeff / ref #7FA6F5); overlay.glass ΔE 0.00 (web #393d49 / ref #393D49); radius +13.0px (24 / 11); font-size -1.0px (12 / 13) | #57 |
-| 복사 모드 힌트 | `pane.copy-hint` | 322×35 @ 379,852 | `mismatch` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); overlay.glass ΔE 4.97 (web #2e323e / ref #393D49); overlay.accent ΔE 52.41 (web #444854 / ref #7FA6F5); radius 0.0px (24 / 24); font-size 0.0px (13 / 13) | #57 |
-| 패널 컨텍스트 메뉴 | `pane.menu` | 200×114 @ 245,81 | `mismatch` | overlay.surface ΔE 0.00 (web #2e323e / ref #2E323E); overlay.divider ΔE 0.00 (web #444854 / ref #444854); radius -8.0px (24 / 32); gap -6.8px (0 / 6.8); min-width +30.0px (200 / 170) | #57 |
-| 메뉴 항목 | `pane.menu-item` | 198×48 @ 246,90 | `mismatch` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); height 0.0px (48 / 48); radius -24.0px (0 / 24); font-size 0.0px (16 / 16) | #57 |
+| 사이드바 | `sidebar` | 320×900 @ 0,0 | `match` | sidebar.surface ΔE 1.45 (web #101014 a0.00→#101014 / ref #0B0C11); width 0.0px (320 / 320); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30) | #55 |
+| 주소 입력 | `sidebar.address` | 224×48 @ 12,12 | `match` | chrome.text ΔE 0.00 (web #f5f8fe / ref #F5F8FE); chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
+| 연결 버튼 | `sidebar.connect` | 63×48 @ 244,12 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
+| 연결 상태 줄 | `sidebar.connection` | 295×15 @ 12,68 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (13 / 13) | #55 |
+| 세션 머리글 | `sidebar.sessions-head` | 295×48 @ 12,95 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (15 / 15) | #55 |
+| 새 세션 버튼 | `sidebar.new-session` | 31×48 @ 276,95 | `match` | sidebar.glass ΔE 0.00 (web #24262b / ref #24262B); radius 0.0px (24 / 24); height 0.0px (48 / 48) | #55 |
+| 세션 목록 | `sidebar.sessions` | 295×720 @ 12,151 | `match` | gap 0.0px (0 / 0) | #55 |
+| 세션 행 | `sidebar.session-row` | 295×56 @ 12,151 | `match` | sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9); height 0.0px (56 / 56); Capsule (h/2) r28.0/h2 28.0; font-size 0.0px (16 / 16) | #55 |
+| 선택된 세션 행 | `sidebar.session-row.selected` | 295×56 @ 12,263 | `match` | sidebar.selected ΔE 0.00 (web #191a1f / ref #191A1F); sidebar.text ΔE 0.00 (web #f3f4f9 / ref #F3F4F9) | #55 |
+| 사이드바 하단 | `sidebar.foot` | 295×9 @ 12,879 | `match` | sidebar.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); sidebar.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); font-size 0.0px (13 / 13) | #55 |
+| 탭 스트립 | `tabs` | 1120×30 @ 320,0 | `match` | min-height 0.0px (30 / 30) | #55 |
+| 탭(비활성) | `tabs.tab` | 55×30 @ 328,0 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); height 0.0px (30 / 30); radius 0.0px (8 / 8); font-size 0.0px (16 / 16) | #55 |
+| 탭(활성) | `tabs.tab.active` | 55×30 @ 387,0 | `match` | chrome.glassSelected ΔE 0.00 (web #3a3d44 / ref #3A3D44); chrome.onGlass ΔE 0.00 (web #f5f8fe / ref #F5F8FE) | #55 |
+| 툴바 | `toolbar` | 1120×72 @ 320,30 | `match` | chrome.divider ΔE 0.00 (web #2b2c30 / ref #2B2C30); gap 0.0px (8 / 8) | #55 |
+| 툴바 버튼 | `toolbar.button` | 69×48 @ 332,44 | `match` | chrome.glass ΔE 0.00 (web #25282f / ref #25282F); chrome.glassEdge ΔE 0.00 (web #424348 / ref #424348); radius 0.0px (24 / 24); height 0.0px (48 / 48); font-size 0.0px (16 / 16) | #55 |
+| 패널 영역 | `panes` | 1120×798 @ 320,102 | `match` | backdrop.surface ΔE 0.00 (web #000000 / ref #000000) | #57 |
+| 패널 슬롯 여백 | `pane.slot` | 560×798 @ 320,102 | `mismatch` | padding -4.0px (4 / 8) | #57 |
+| 패널 카드 | `pane` | 552×790 @ 324,106 | `mismatch` | chrome.surface ΔE 5.67 (web #000000 / ref #0F1015); chrome.divider ΔE 6.75 (web #1d1e23 / ref #2B2C30); border-width 0.0px (1 / 1); radius 0.0px (16 / 16) | #57 |
+| 포커스 패널 | `pane.focused` | 552×790 @ 884,106 | `match` | paneFocus over pane fill ΔE 0.80 (web #5974ac a0.70→#000000 / ref #5975ac); border-width -1.0px (1 / 2) | #57 |
+| 패널 제목 줄 | `pane.title` | 550×25 @ 325,107 | `acceptable` | backdrop.surface ΔE 5.67 (web #0f1015 / ref #000000); textOnRaised ΔE 19.59 (web #8c8f94 / ref #C2C3C9); height -15.0px (25 / 40); font-size -1.0px (12 / 13) — accepted: 웹 제목 줄은 21px 단일 행이고 배경을 띄운다(Android 캡션 40dp는 타일·미니맵 포함, 지면은 검정); 재설계는 #57 | #57 |
+| 패널 오류 배지 | `pane.status` | 125×24 @ 333,863 | `mismatch` | danger ΔE 45.75 (web #ff9994 / ref #FF453A); danger ΔE 91.97 (web #444854 / ref #FF453A); radius 0.0px (11 / 11); font-size -1.0px (12 / 13) | #57 |
+| 스크롤백 배지 | `pane.scroll` | 70×24 @ 797,863 | `mismatch` | chrome.accent ΔE 53.66 (web #fcfeff / ref #7FA6F5); overlay.glass ΔE 0.00 (web #393d49 / ref #393D49); radius +13.0px (24 / 11); font-size -1.0px (12 / 13) | #57 |
+| 복사 모드 힌트 | `pane.copy-hint` | 322×35 @ 439,852 | `mismatch` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); overlay.glass ΔE 4.97 (web #2e323e / ref #393D49); overlay.accent ΔE 52.41 (web #444854 / ref #7FA6F5); radius 0.0px (24 / 24); font-size 0.0px (13 / 13) | #57 |
+| 패널 컨텍스트 메뉴 | `pane.menu` | 200×114 @ 325,107 | `mismatch` | overlay.surface ΔE 0.00 (web #2e323e / ref #2E323E); overlay.divider ΔE 0.00 (web #444854 / ref #444854); radius -8.0px (24 / 32); gap -6.8px (0 / 6.8); min-width +30.0px (200 / 170) | #57 |
+| 메뉴 항목 | `pane.menu-item` | 198×48 @ 326,116 | `mismatch` | overlay.text ΔE 0.00 (web #fcfeff / ref #FCFEFF); height 0.0px (48 / 48); radius -24.0px (0 / 24); font-size 0.0px (16 / 16) | #57 |
 | 빈 상태 안내 | `empty` | 0×0 @ 0,0 | `match` | chrome.secondary ΔE 0.00 (web #8c8f94 / ref #8C8F94); font-size 0.0px (13 / 13) | #57 |
 <!-- census:elements:end -->
 
@@ -195,7 +195,7 @@ overlay 32. 판정은 `mismatch`이며 각각 #55(사이드바·탭·툴바), #5
 <!-- census:counts:start -->
 | rows | match | acceptable | mismatch | unimplemented |
 |---|---|---|---|---|
-| 40 | 5 | 4 | 20 | 11 |
+| 40 | 18 | 2 | 9 | 11 |
 <!-- census:counts:end -->
 
 ## 아직 재지 못한 것 (인벤토리 경계)
@@ -237,7 +237,7 @@ overlay 32. 판정은 `mismatch`이며 각각 #55(사이드바·탭·툴바), #5
 
 <!-- census:run:start -->
 <!-- 13 token rows, 27 element rows -->
-- 실행: `2026-12-09T00:29:02.571Z` (0.4s)
+- 실행: `2026-12-09T00:39:23.665Z` (0.3s)
 - 소스: fixture: index.html + src/style.css
 - 뷰포트: 1440×900, devicePixelRatio 1
 - 지표: CIE76 ΔE; 임계값 ΔE 2/4, 길이 1/2 px
