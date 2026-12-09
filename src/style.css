@@ -81,9 +81,9 @@
   --v-s20: 20px;
   --v-s24: 24px;
 
-  /* Shell geometry at the Medium size (tokens.ts: sizes, Metrics.kt): the sidebar, a tab row, a
-     glass control, the toolbar and the tab strip. */
-  --v-sidebar: 320px;
+  /* Shell geometry at the Medium size (tokens.ts: sizes, Metrics.kt): the sidebar width, a tab
+     row, a glass control, the toolbar and the tab strip. */
+  --v-sidebar-w: 320px;
   --v-tab-row: 56px;
   --v-tab-tile: 30px;
   --v-row-min: 36px;
@@ -126,7 +126,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--v-backdrop);
+  background: var(--v-chrome);
   color: var(--v-text);
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: var(--v-font);
@@ -191,8 +191,8 @@ button:focus-visible {
   display: flex;
   flex: none;
   flex-direction: column;
-  width: var(--v-sidebar);
-  min-width: var(--v-sidebar);
+  width: var(--v-sidebar-w);
+  min-width: var(--v-sidebar-w);
   border-right: var(--v-edge) solid var(--v-divider);
   background: var(--v-sidebar);
   padding: var(--v-s12);
@@ -417,171 +417,8 @@ button:focus-visible {
   position: absolute;
 }
 
-/* 4 on each side of a slot is the board's 8 gap between panes. */
+/* 8 on each side of a slot is the board's 8 gap between panes and the screen edge. */
 .pane-slot {
   position: absolute;
-  padding: var(--v-s4);
-}
-
-/* A pane card on the black backdrop: chrome.selected is the hairline that tells a pane from the
-   gutters (Pane board 16). */
-.pane {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: #000;
-  border: var(--v-edge) solid var(--v-selected);
-  border-radius: var(--v-r-card);
-  overflow: hidden;
-}
-
-/* The pane that takes the keys: chrome's accent at 70 %, 2 px wide. */
-.pane.focused {
-  border-color: var(--v-pane-focus);
-  box-shadow: inset 0 0 0 var(--v-edge) var(--v-pane-focus);
-}
-
-/* The pane strip: chrome surface and type, a hairline under it. */
-.pane-title {
-  flex: none;
-  height: 25px;
-  padding: 0 10px;
-  font-size: var(--v-font-title);
-  line-height: 24px;
-  font-weight: var(--v-weight-regular);
-  letter-spacing: 0.01em;
-  color: var(--v-secondary);
-  background: var(--v-chrome);
-  border-bottom: var(--v-edge) solid var(--v-divider);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.pane-canvas {
-  display: block;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  touch-action: none;
-}
-
-.pane-ime {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  padding: 0;
-  border: 0;
-  resize: none;
-  pointer-events: none;
-}
-
-/* A pane's trouble, drawn over its screen: the overlay's surface and destructive text. */
-.pane-status {
-  display: none;
-  position: absolute;
-  left: var(--v-s8);
-  bottom: var(--v-s8);
-  max-width: 80%;
-  padding: var(--v-s4) var(--v-s8);
-  font-size: var(--v-font-section);
-  line-height: var(--v-line-section);
-  color: var(--v-danger-text-overlay);
-  background: var(--v-overlay);
-  border: var(--v-edge) solid var(--v-divider-overlay);
-  border-radius: var(--v-r-badge);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* How far the view lags the end: an overlay glass pill in the pane's end corner. */
-.pane-scroll {
-  position: absolute;
-  right: var(--v-s8);
-  bottom: var(--v-s8);
-  padding: var(--v-s4) 10px;
-  font-size: var(--v-font-section);
-  line-height: var(--v-line-section);
-  color: var(--v-text-overlay);
-  background: var(--v-glass-overlay);
-  border: var(--v-edge) solid var(--v-glass-edge-overlay);
-  border-radius: var(--v-r-pill);
-  box-shadow: 0 4px 12px var(--v-scrim);
-}
-
-.pane-scroll[hidden] {
-  display: none;
-}
-
-/* COPY MODE's hint: the overlay pill the Android copy-mode bar floats over the pane. */
-.copy-hint {
-  position: absolute;
-  left: 50%;
-  right: auto;
-  bottom: var(--v-s8);
-  width: max-content;
-  max-width: calc(100% - 16px);
-  padding: var(--v-s8) var(--v-s16);
-  font-size: var(--v-font);
-  line-height: 1.3;
-  text-align: center;
-  color: var(--v-text-overlay);
-  background: var(--v-overlay);
-  border: var(--v-edge) solid var(--v-divider-overlay);
-  border-radius: var(--v-r-pill);
-  box-shadow: 0 12px 24px var(--v-scrim);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.copy-hint[hidden],
-.pane-menu[hidden] {
-  display: none;
-}
-
-/* The right-click menu: an overlay pill with 8 above and below its 48-high rows. */
-.pane-menu {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  min-width: 200px;
-  max-width: 285px;
-  gap: 0;
-  padding: var(--v-s8) 0;
-  background: var(--v-overlay);
-  border: var(--v-edge) solid var(--v-divider-overlay);
-  border-radius: var(--v-r-pill);
-  box-shadow: 0 12px 24px var(--v-scrim);
-  overflow: hidden;
-  z-index: 10;
-}
-
-.pane-menu button {
-  min-height: 48px;
-  padding: 0 20px;
-  font-size: 16px;
-  line-height: 19px;
-  font-weight: var(--v-weight-regular);
-  text-align: left;
-  color: var(--v-text-overlay);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-
-.pane-menu button:hover {
-  background: rgb(255 255 255 / 6%);
-  border-color: transparent;
-}
-
-.pane-menu button:focus-visible {
-  outline: var(--v-focus-edge) solid var(--v-accent);
-  outline-offset: calc(-1 * var(--v-focus-edge));
-  background: rgb(255 255 255 / 6%);
+  padding: var(--v-s8);
 }

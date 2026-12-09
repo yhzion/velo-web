@@ -1,0 +1,2313 @@
+{
+  "generatedAt": "2026-12-09T00:51:17.459Z",
+  "metric": "CIE76",
+  "thresholds": {
+    "deltaE": {
+      "match": 2,
+      "acceptable": 4
+    },
+    "lengthPx": {
+      "match": 1,
+      "acceptable": 2
+    }
+  },
+  "source": "fixture: index.html + src/style.css + src/term/view.css",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "chrome": "Chrome/158.0.8127.107",
+  "shots": [
+    {
+      "id": "shell.body",
+      "file": "docs/visual/report/106/shell.body.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "sidebar",
+      "file": "docs/visual/report/106/sidebar.png",
+      "width": 320,
+      "height": 900
+    },
+    {
+      "id": "sidebar.address",
+      "file": "docs/visual/report/106/sidebar.address.png",
+      "width": 224,
+      "height": 48
+    },
+    {
+      "id": "sidebar.connect",
+      "file": "docs/visual/report/106/sidebar.connect.png",
+      "width": 64,
+      "height": 48
+    },
+    {
+      "id": "sidebar.connection",
+      "file": "docs/visual/report/106/sidebar.connection.png",
+      "width": 295,
+      "height": 15
+    },
+    {
+      "id": "sidebar.sessions-head",
+      "file": "docs/visual/report/106/sidebar.sessions-head.png",
+      "width": 295,
+      "height": 48
+    },
+    {
+      "id": "sidebar.new-session",
+      "file": "docs/visual/report/106/sidebar.new-session.png",
+      "width": 32,
+      "height": 48
+    },
+    {
+      "id": "sidebar.sessions",
+      "file": "docs/visual/report/106/sidebar.sessions.png",
+      "width": 295,
+      "height": 720
+    },
+    {
+      "id": "sidebar.session-row",
+      "file": "docs/visual/report/106/sidebar.session-row.png",
+      "width": 295,
+      "height": 56
+    },
+    {
+      "id": "sidebar.session-row.selected",
+      "file": "docs/visual/report/106/sidebar.session-row.selected.png",
+      "width": 295,
+      "height": 56
+    },
+    {
+      "id": "sidebar.foot",
+      "file": "docs/visual/report/106/sidebar.foot.png",
+      "width": 295,
+      "height": 9
+    },
+    {
+      "id": "tabs",
+      "file": "docs/visual/report/106/tabs.png",
+      "width": 1120,
+      "height": 30
+    },
+    {
+      "id": "tabs.tab",
+      "file": "docs/visual/report/106/tabs.tab.png",
+      "width": 56,
+      "height": 30
+    },
+    {
+      "id": "tabs.tab.active",
+      "file": "docs/visual/report/106/tabs.tab.active.png",
+      "width": 56,
+      "height": 30
+    },
+    {
+      "id": "toolbar",
+      "file": "docs/visual/report/106/toolbar.png",
+      "width": 1120,
+      "height": 72
+    },
+    {
+      "id": "toolbar.button",
+      "file": "docs/visual/report/106/toolbar.button.png",
+      "width": 69,
+      "height": 48
+    },
+    {
+      "id": "panes",
+      "file": "docs/visual/report/106/panes.png",
+      "width": 1120,
+      "height": 798
+    },
+    {
+      "id": "pane.slot",
+      "file": "docs/visual/report/106/pane.slot.png",
+      "width": 560,
+      "height": 798
+    },
+    {
+      "id": "pane",
+      "file": "docs/visual/report/106/pane.png",
+      "width": 544,
+      "height": 782
+    },
+    {
+      "id": "pane.focused",
+      "file": "docs/visual/report/106/pane.focused.png",
+      "width": 544,
+      "height": 782
+    },
+    {
+      "id": "pane.title",
+      "file": "docs/visual/report/106/pane.title.png",
+      "width": 542,
+      "height": 25
+    },
+    {
+      "id": "pane.status",
+      "file": "docs/visual/report/106/pane.status.png",
+      "width": 135,
+      "height": 25
+    },
+    {
+      "id": "pane.scroll",
+      "file": "docs/visual/report/106/pane.scroll.png",
+      "width": 74,
+      "height": 25
+    },
+    {
+      "id": "pane.copy-hint",
+      "file": "docs/visual/report/106/pane.copy-hint.png",
+      "width": 322,
+      "height": 35
+    },
+    {
+      "id": "pane.menu",
+      "file": "docs/visual/report/106/pane.menu.png",
+      "width": 170,
+      "height": 119
+    },
+    {
+      "id": "pane.menu-item",
+      "file": "docs/visual/report/106/pane.menu-item.png",
+      "width": 168,
+      "height": 48
+    }
+  ],
+  "counts": {
+    "match": 39,
+    "acceptable": 1,
+    "mismatch": 0,
+    "unimplemented": 0
+  },
+  "rows": [
+    {
+      "id": "token.chrome.surface",
+      "element": "전역 배경",
+      "area": "token",
+      "selector": null,
+      "token": "--bg",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#0f1015",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.surface",
+          "reference": "#0F1015",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#0f1015",
+            "ref": "#0F1015",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.selected",
+      "element": "선택 필(pill)",
+      "area": "token",
+      "selector": null,
+      "token": "--v-selected",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#1d1e23",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.selected",
+          "reference": "#1D1E23",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#1d1e23",
+            "ref": "#1D1E23",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.divider",
+      "element": "구분선(hairline)",
+      "area": "token",
+      "selector": null,
+      "token": "--border",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#2b2c30",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.divider",
+          "reference": "#2B2C30",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2b2c30",
+            "ref": "#2B2C30",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.text",
+      "element": "기본 텍스트",
+      "area": "token",
+      "selector": null,
+      "token": "--fg",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#f5f8fe",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.text",
+          "reference": "#F5F8FE",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#f5f8fe",
+            "ref": "#F5F8FE",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.secondary",
+      "element": "보조 텍스트",
+      "area": "token",
+      "selector": null,
+      "token": "--muted",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#8c8f94",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.secondary",
+          "reference": "#8C8F94",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#8c8f94",
+            "ref": "#8C8F94",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.accent",
+      "element": "액센트",
+      "area": "token",
+      "selector": null,
+      "token": "--accent",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#7fa6f5",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.accent",
+          "reference": "#7FA6F5",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#7fa6f5",
+            "ref": "#7FA6F5",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.sidebar.surface",
+      "element": "사이드바 배경",
+      "area": "token",
+      "selector": null,
+      "token": "--v-sidebar",
+      "followUp": 54,
+      "note": "tokens.ts: sidebar.surface",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#0b0c11",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "sidebar.surface",
+          "reference": "#0B0C11",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#0b0c11",
+            "ref": "#0B0C11",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.overlay.surface",
+      "element": "오버레이 표면",
+      "area": "token",
+      "selector": null,
+      "token": "--v-overlay",
+      "followUp": 54,
+      "note": "오버레이 표면 토큰",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#2e323e",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "overlay.surface",
+          "reference": "#2E323E",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2e323e",
+            "ref": "#2E323E",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.glass",
+      "element": "글래스 컨트롤 채움",
+      "area": "token",
+      "selector": null,
+      "token": "--surface",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#25282f",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glass",
+          "reference": "#25282F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#25282f",
+            "ref": "#25282F",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.chrome.glassEdge",
+      "element": "글래스 테두리",
+      "area": "token",
+      "selector": null,
+      "token": "--v-glass-edge",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#424348",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glassEdge",
+          "reference": "#424348",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#424348",
+            "ref": "#424348",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.overlay.divider",
+      "element": "오버레이 구분선",
+      "area": "token",
+      "selector": null,
+      "token": "--v-divider-overlay",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#444854",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "overlay.divider",
+          "reference": "#444854",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#444854",
+            "ref": "#444854",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.danger",
+      "element": "위험/오류",
+      "area": "token",
+      "selector": null,
+      "token": "--v-danger",
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#ff453a",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "danger",
+          "reference": "#FF453A",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#ff453a",
+            "ref": "#FF453A",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "token.field.surface",
+      "element": "입력 필드 채움",
+      "area": "token",
+      "selector": null,
+      "token": "--v-glass",
+      "followUp": 54,
+      "note": "input/textarea는 chrome glass",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": "#25282f",
+      "rect": null,
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glass",
+          "reference": "#25282F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#25282f",
+            "ref": "#25282F",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "shell.body",
+      "element": "문서 배경",
+      "area": "shell",
+      "selector": "body",
+      "token": null,
+      "followUp": 54,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.surface",
+          "reference": "#0F1015",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#0f1015",
+            "ref": "#0F1015",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar",
+      "element": "사이드바",
+      "area": "sidebar",
+      "selector": "#sidebar",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 900
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "sidebar.surface",
+          "reference": "#0B0C11",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#0b0c11",
+            "ref": "#0B0C11",
+            "alpha": 1,
+            "base": "#101014"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "width",
+          "token": "sizes.sidebar",
+          "reference": 320,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 320,
+            "ref": 320,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "sidebar.divider",
+          "reference": "#2B2C30",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2b2c30",
+            "ref": "#2B2C30",
+            "alpha": 1,
+            "base": "#101014"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.address",
+      "element": "주소 입력",
+      "area": "sidebar",
+      "selector": "#address",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "width": 223.546875,
+        "height": 48
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "chrome.text",
+          "reference": "#F5F8FE",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#f5f8fe",
+            "ref": "#F5F8FE",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "bg",
+          "token": "chrome.glass",
+          "reference": "#25282F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#25282f",
+            "ref": "#25282F",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "chrome.glassEdge",
+          "reference": "#424348",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#424348",
+            "ref": "#424348",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pill",
+          "reference": 24,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 24,
+            "ref": 24,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.field",
+          "reference": 48,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 48,
+            "ref": 48,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.body",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.connect",
+      "element": "연결 버튼",
+      "area": "sidebar",
+      "selector": "#connect-button",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 243.546875,
+        "y": 12,
+        "width": 63.453125,
+        "height": 48
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glass",
+          "reference": "#25282F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#25282f",
+            "ref": "#25282F",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "chrome.glassEdge",
+          "reference": "#424348",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#424348",
+            "ref": "#424348",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pill",
+          "reference": 24,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 24,
+            "ref": 24,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.control",
+          "reference": 48,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 48,
+            "ref": 48,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.body",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.connection",
+      "element": "연결 상태 줄",
+      "area": "sidebar",
+      "selector": "#connection",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 68,
+        "width": 295,
+        "height": 15
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "sidebar.secondary",
+          "reference": "#8C8F94",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#8c8f94",
+            "ref": "#8C8F94",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.sessions-head",
+      "element": "세션 머리글",
+      "area": "sidebar",
+      "selector": "#sessions-head",
+      "token": null,
+      "followUp": 55,
+      "note": "웹은 대문자·letter-spacing을 더한다",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 95,
+        "width": 295,
+        "height": 48
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "sidebar.secondary",
+          "reference": "#8C8F94",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#8c8f94",
+            "ref": "#8C8F94",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.header (sidebar section header)",
+          "reference": 15,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 15,
+            "ref": 15,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.new-session",
+      "element": "새 세션 버튼",
+      "area": "sidebar",
+      "selector": "#new-session",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 275.59375,
+        "y": 95,
+        "width": 31.40625,
+        "height": 48
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "sidebar.glass",
+          "reference": "#24262B",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#24262b",
+            "ref": "#24262B",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pill",
+          "reference": 24,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 24,
+            "ref": 24,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.control",
+          "reference": 48,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 48,
+            "ref": 48,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.sessions",
+      "element": "세션 목록",
+      "area": "sidebar",
+      "selector": "#sessions",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 151,
+        "width": 295,
+        "height": 720
+      },
+      "checks": [
+        {
+          "prop": "gap",
+          "token": "list spacing 0 (LazyColumn; rows carry h8)",
+          "reference": 0,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 0,
+            "ref": 0,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.session-row",
+      "element": "세션 행",
+      "area": "sidebar",
+      "selector": "#sessions button:not(.selected)",
+      "token": null,
+      "followUp": 55,
+      "note": "Android 행은 30dp 타일·상태 점·부제를 포함하고 최소 56dp",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 151,
+        "width": 295,
+        "height": 56
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "sidebar.text",
+          "reference": "#F3F4F9",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#f3f4f9",
+            "ref": "#F3F4F9",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.tabRow",
+          "reference": 56,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 56,
+            "ref": 56,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "Capsule (h/2)",
+          "kind": "capsule",
+          "delta": {
+            "kind": "capsule",
+            "radius": 28,
+            "half": 28,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.body",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.session-row.selected",
+      "element": "선택된 세션 행",
+      "area": "sidebar",
+      "selector": "#sessions button.selected",
+      "token": null,
+      "followUp": 55,
+      "note": "Android는 선택 필만 바꾸고 제목 색은 text 유지",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 263,
+        "width": 295,
+        "height": 56
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "sidebar.selected",
+          "reference": "#191A1F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#191a1f",
+            "ref": "#191A1F",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "color",
+          "token": "sidebar.text",
+          "reference": "#F3F4F9",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#f3f4f9",
+            "ref": "#F3F4F9",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "sidebar.foot",
+      "element": "사이드바 하단",
+      "area": "sidebar",
+      "selector": "#sidebar-foot",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 12,
+        "y": 879,
+        "width": 295,
+        "height": 9
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "sidebar.secondary",
+          "reference": "#8C8F94",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#8c8f94",
+            "ref": "#8C8F94",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "sidebar.divider",
+          "reference": "#2B2C30",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2b2c30",
+            "ref": "#2B2C30",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "element": "탭 스트립",
+      "area": "tabs",
+      "selector": "#tabs",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 320,
+        "y": 0,
+        "width": 1120,
+        "height": 30
+      },
+      "checks": [
+        {
+          "prop": "min-height",
+          "token": "sizes.tabTile (tab capsule)",
+          "reference": 30,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 30,
+            "ref": 30,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "tabs.tab",
+      "element": "탭(비활성)",
+      "area": "tabs",
+      "selector": "#tabs button:not(.active)",
+      "token": null,
+      "followUp": 55,
+      "note": "웹 탭은 배경 없이 지면 위에 얹고 선택 시에만 필; 아래 모서리 직각은 툴바 부착 의도",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 328,
+        "y": 0,
+        "width": 55.453125,
+        "height": 30
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glass",
+          "reference": "#25282F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#25282f",
+            "ref": "#25282F",
+            "alpha": 1,
+            "base": "#101014"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.tabTile",
+          "reference": 30,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 30,
+            "ref": 30,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.tile",
+          "reference": 8,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 8,
+            "ref": 8,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.body",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "tabs.tab.active",
+      "element": "탭(활성)",
+      "area": "tabs",
+      "selector": "#tabs button.active",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 387.453125,
+        "y": 0,
+        "width": 55.453125,
+        "height": 30
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glassSelected",
+          "reference": "#3A3D44",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#3a3d44",
+            "ref": "#3A3D44",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "color",
+          "token": "chrome.onGlass",
+          "reference": "#F5F8FE",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#f5f8fe",
+            "ref": "#F5F8FE",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "toolbar",
+      "element": "툴바",
+      "area": "tabs",
+      "selector": "#toolbar",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 320,
+        "y": 30,
+        "width": 1120,
+        "height": 72
+      },
+      "checks": [
+        {
+          "prop": "borderColor",
+          "token": "chrome.divider",
+          "reference": "#2B2C30",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2b2c30",
+            "ref": "#2B2C30",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "gap",
+          "token": "space.s8",
+          "reference": 8,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 8,
+            "ref": 8,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "toolbar.button",
+      "element": "툴바 버튼",
+      "area": "tabs",
+      "selector": "#toolbar button",
+      "token": null,
+      "followUp": 55,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 332,
+        "y": 43.5,
+        "width": 68.53125,
+        "height": 48
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.glass",
+          "reference": "#25282F",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#25282f",
+            "ref": "#25282F",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "chrome.glassEdge",
+          "reference": "#424348",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#424348",
+            "ref": "#424348",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pill",
+          "reference": 24,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 24,
+            "ref": 24,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.control",
+          "reference": 48,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 48,
+            "ref": 48,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.body",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "panes",
+      "element": "패널 영역",
+      "area": "panes",
+      "selector": "#panes",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 320,
+        "y": 102,
+        "width": 1120,
+        "height": 798
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "backdrop.surface",
+          "reference": "#000000",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#000000",
+            "ref": "#000000",
+            "alpha": 1,
+            "base": "#101014"
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.slot",
+      "element": "패널 슬롯 여백",
+      "area": "panes",
+      "selector": ".pane-slot",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 320,
+        "y": 102,
+        "width": 560,
+        "height": 798
+      },
+      "checks": [
+        {
+          "prop": "padding",
+          "token": "sizes.gap",
+          "reference": 8,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 8,
+            "ref": 8,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane",
+      "element": "패널 카드",
+      "area": "panes",
+      "selector": "#panes .pane:not(.focused)",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 328,
+        "y": 110,
+        "width": 544,
+        "height": 782
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "chrome.surface",
+          "reference": "#0F1015",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#0f1015",
+            "ref": "#0F1015",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "chrome.divider",
+          "reference": "#2B2C30",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2b2c30",
+            "ref": "#2B2C30",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "border-width",
+          "token": "sizes.edge",
+          "reference": 1,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 1,
+            "ref": 1,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pane",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.focused",
+      "element": "포커스 패널",
+      "area": "panes",
+      "selector": "#panes .pane.focused",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 888,
+        "y": 110,
+        "width": 544,
+        "height": 782
+      },
+      "checks": [
+        {
+          "prop": "borderColor",
+          "token": "paneFocus over pane fill",
+          "reference": "#5975ac",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0.8036493675976621,
+            "web": "#5974ac",
+            "ref": "#5975ac",
+            "alpha": 0.7,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "border-width",
+          "token": "sizes.paneFocus",
+          "reference": 2,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 1,
+            "ref": 2,
+            "diff": -1
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.title",
+      "element": "패널 제목 줄",
+      "area": "panes",
+      "selector": ".pane-title",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": "웹 제목 줄은 21px 단일 행이고 배경을 띄운다(Android 캡션 40dp는 타일·미니맵 포함, 지면은 검정); 재설계는 #57",
+      "verdict": "acceptable",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 329,
+        "y": 111,
+        "width": 542,
+        "height": 25
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "backdrop.surface",
+          "reference": "#000000",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 5.674045153290479,
+            "web": "#0f1015",
+            "ref": "#000000",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "mismatch"
+        },
+        {
+          "prop": "color",
+          "token": "textOnRaised",
+          "reference": "#C2C3C9",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 19.59252585245674,
+            "web": "#8c8f94",
+            "ref": "#C2C3C9",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "mismatch"
+        },
+        {
+          "prop": "height",
+          "token": "pane caption 40",
+          "reference": 40,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 25,
+            "ref": 40,
+            "diff": -15
+          },
+          "verdict": "mismatch"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 12,
+            "ref": 13,
+            "diff": -1
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.status",
+      "element": "패널 오류 배지",
+      "area": "panes",
+      "selector": ".pane-status",
+      "token": null,
+      "followUp": 57,
+      "note": "기본 display:none; 오류 시에만 보임",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 337,
+        "y": 858,
+        "width": 134.34375,
+        "height": 25
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "danger",
+          "reference": "#FF453A",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#ff453a",
+            "ref": "#FF453A",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "danger",
+          "reference": "#FF453A",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#ff453a",
+            "ref": "#FF453A",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.badge",
+          "reference": 11,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 11,
+            "ref": 11,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.scroll",
+      "element": "스크롤백 배지",
+      "area": "panes",
+      "selector": ".pane-scroll",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 789.1875,
+        "y": 858,
+        "width": 73.8125,
+        "height": 25
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "chrome.accent",
+          "reference": "#7FA6F5",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#7fa6f5",
+            "ref": "#7FA6F5",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "bg",
+          "token": "overlay.glass",
+          "reference": "#393D49",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#393d49",
+            "ref": "#393D49",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.badge",
+          "reference": 11,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 11,
+            "ref": 11,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.copy-hint",
+      "element": "복사 모드 힌트",
+      "area": "panes",
+      "selector": ".copy-hint",
+      "token": null,
+      "followUp": 57,
+      "note": "청록 배경 rgba(20,40,48,.92)는 기준에 없는 색",
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 439.234375,
+        "y": 848.109375,
+        "width": 321.53125,
+        "height": 34.890625
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "overlay.text",
+          "reference": "#FCFEFF",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#fcfeff",
+            "ref": "#FCFEFF",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "bg",
+          "token": "overlay.glass",
+          "reference": "#393D49",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#393d49",
+            "ref": "#393D49",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "overlay.accent",
+          "reference": "#7FA6F5",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#7fa6f5",
+            "ref": "#7FA6F5",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pill",
+          "reference": 24,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 24,
+            "ref": 24,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.menu",
+      "element": "패널 컨텍스트 메뉴",
+      "area": "panes",
+      "selector": ".pane-menu",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 329,
+        "y": 111,
+        "width": 170,
+        "height": 118.390625
+      },
+      "checks": [
+        {
+          "prop": "bg",
+          "token": "overlay.surface",
+          "reference": "#2E323E",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#2e323e",
+            "ref": "#2E323E",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "borderColor",
+          "token": "overlay.divider",
+          "reference": "#444854",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#444854",
+            "ref": "#444854",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.overlay",
+          "reference": 32,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 32,
+            "ref": 32,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "gap",
+          "token": "sizes.menuPadding",
+          "reference": 6.8,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 6.8,
+            "ref": 6.8,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "min-width",
+          "token": "sizes.menuMinWidth",
+          "reference": 170,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 170,
+            "ref": 170,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "pane.menu-item",
+      "element": "메뉴 항목",
+      "area": "panes",
+      "selector": ".pane-menu button",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 330,
+        "y": 118.796875,
+        "width": 168,
+        "height": 48
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "overlay.text",
+          "reference": "#FCFEFF",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#fcfeff",
+            "ref": "#FCFEFF",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "height",
+          "token": "sizes.menuItem",
+          "reference": 48,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 48,
+            "ref": 48,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "radius",
+          "token": "radii.pill",
+          "reference": 24,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 24,
+            "ref": 24,
+            "diff": 0
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.body",
+          "reference": 16,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 16,
+            "ref": 16,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "element": "빈 상태 안내",
+      "area": "panes",
+      "selector": "#empty",
+      "token": null,
+      "followUp": 57,
+      "note": null,
+      "accepted": null,
+      "verdict": "match",
+      "found": true,
+      "web": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "checks": [
+        {
+          "prop": "color",
+          "token": "chrome.secondary",
+          "reference": "#8C8F94",
+          "kind": "color",
+          "delta": {
+            "kind": "color",
+            "de": 0,
+            "web": "#8c8f94",
+            "ref": "#8C8F94",
+            "alpha": 1,
+            "base": "#000000"
+          },
+          "verdict": "match"
+        },
+        {
+          "prop": "font-size",
+          "token": "type.caption",
+          "reference": 13,
+          "kind": "length",
+          "delta": {
+            "kind": "length",
+            "web": 13,
+            "ref": 13,
+            "diff": 0
+          },
+          "verdict": "match"
+        }
+      ]
+    }
+  ]
+}
