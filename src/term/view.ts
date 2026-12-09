@@ -4,6 +4,7 @@
 import type { RexClient, PaneState } from '../rex/client';
 import { drawFrame, measureMetrics, type Metrics } from './render';
 import { androidKeyCode, terminalKey } from './keys';
+import { ClickCount, SelectionHandles, moveSelectionHandle, selectionBounds, type SelectionBounds, type SelectionEnd } from './selection';
 import './view.css';
 
 const FONT_SIZE_KEY = 'velo-web:font-size';
@@ -34,6 +35,28 @@ export class TerminalView {
   private paneCellH = 1;
   private readonly abort = new AbortController();
   private hintTimer = 0;
+
+  /** The grips over the core's range, and the DOM knobs that draw them. */
+  private readonly selection = new SelectionHandles();
+  private readonly startGrip: HTMLSpanElement;
+  private readonly endGrip: HTMLSpanElement;
+  /** The last drag's point in core px: an autoscroll tick extends the range there. */
+  private pointerPoint = { x: 0, y: 0 };
+  private readonly clicks = new ClickCount();
+  private clickCount = 1;
+  private downX = 0;
+  private downY = 0;
+  private downShift = false;
+  private movedOff = false;
+  private grabbed: SelectionEnd | null = null;
+  /** A press on a grip waits for a move: released in place, it is a tap at that text. */
+  private pendingGrip: SelectionEnd | null = null;
+  private gripDown = { x: 0, y: 0 };
+  /** The other end's cell centre when the grip was taken: a rebuild keeps it, never re-derives it. */
+  private gripAnchor = { x: 0, y: 0 };
+  private edgeScrollTimer = 0;
+  private selectionDirty = true;
+  private selectionShown = false;
 
   constructor(
     private readonly client: RexClient,
@@ -78,7 +101,16 @@ export class TerminalView {
     this.title.className = 'pane-title';
     this.title.textContent = state.label;
 
-    this.root.append(this.title, this.canvas, this.status, this.scrollBadge, this.copyHint, this.menu, this.ime);
+    this.startGrip = document.createElement('span');
+    this.startGrip.className = 'selection-handle start';
+    this.startGrip.hidden = true;
+    this.startGrip.setAttribute('aria-hidden', 'true');
+    this.endGrip = document.createElement('span');
+    this.endGrip.className = 'selection-handle end';
+    this.endGrip.hidden = true;
+    this.endGrip.setAttribute('aria-hidden', 'true');
+
+    this.root.append(this.title, this.canvas, this.status, this.scrollBadge, this.copyHint, this.menu, this.ime, this.startGrip, this.endGrip);
     this.ctx = this.canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
     this.metrics = measureMetrics(this.ctx, this.fontPx);
     this.bindInput();
@@ -105,12 +137,14 @@ export class TerminalView {
         }
         if (event.ctrlKey && event.key.toLowerCase() === 'a') {
           this.state.pane.copyModeKey(29, false);
+          this.selectionDirty = true;
           this.redraw();
           return;
         }
         const code = androidKeyCode(event);
         if (code === 19 || code === 20 || code === 21 || code === 22 || code === 92 || code === 93 || code === 122 || code === 123) {
           this.state.pane.copyModeKey(code, event.shiftKey);
+          this.selectionDirty = true;
           this.redraw();
         }
         return;
@@ -173,27 +207,104 @@ export class TerminalView {
 
     this.canvas.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
-      this.selecting = true;
+      if (!event.isPrimary) {
+        // A second finger is not this pane's gesture: it starts a new run of taps instead.
+        this.clicks.reset();
+        this.selecting = false;
+        this.grabbed = null;
+        this.stopEdgeScroll();
+        return;
+      }
+      this.focus();
+      const surface = this.surfacePoint(event);
+      // A touch's PointerEvent reports detail 1 every time: the count that makes a word or a
+      // line of the second and third tap is this pane's. A tap that is part of a run never
+      // takes a grip: the grips the earlier tap drew can sit under the same finger.
+      const count = this.clicks.press(event.timeStamp, surface.x, surface.y);
+      this.clickCount = count;
+      this.downX = surface.x;
+      this.downY = surface.y;
+      this.downShift = event.shiftKey;
       this.canvas.setPointerCapture(event.pointerId);
+      const grip = count === 1 ? this.selection.hit(surface.x, surface.y) : null;
+      if (grip) {
+        // It may be a grip's drag or the next tap of a run: only a move tells them apart.
+        this.pendingGrip = grip;
+        this.gripDown = surface;
+        event.preventDefault();
+        return;
+      }
+      this.selecting = true;
+      this.movedOff = false;
       const point = this.panePoint(event);
-      const clicks = event.detail > 0 ? Math.min(event.detail, 3) : 1;
-      this.state.pane.pointerSelect(0, point.x, point.y, clicks, event.shiftKey);
+      this.pointerPoint = point;
+      this.state.pane.pointerSelect(0, point.x, point.y, this.clickCount, event.shiftKey);
+      this.selectionDirty = true;
       this.redraw();
       event.preventDefault();
     });
     this.canvas.addEventListener('pointermove', (event) => {
+      if (this.pendingGrip) {
+        const surface = this.surfacePoint(event);
+        if (Math.hypot(surface.x - this.gripDown.x, surface.y - this.gripDown.y) <= 8) return;
+        this.grabbed = this.pendingGrip;
+        this.pendingGrip = null;
+        this.clicks.reset();
+        this.selection.grab(this.grabbed, this.gripDown.x, this.gripDown.y);
+        this.gripAnchor = this.keptEndPoint(this.grabbed);
+        this.dragGrip(event);
+        return;
+      }
+      if (this.grabbed) {
+        this.dragGrip(event);
+        return;
+      }
       if (!this.selecting) return;
+      const surface = this.surfacePoint(event);
+      // A move within a tap's reach is still that tap's: it neither drags nor splits a double tap.
+      if (!this.movedOff && Math.hypot(surface.x - this.downX, surface.y - this.downY) <= 8) return;
+      if (!this.movedOff) {
+        this.movedOff = true;
+        this.clicks.reset();
+      }
       const point = this.panePoint(event);
-      const bits = this.state.pane.pointerSelect(1, point.x, point.y, 1, false);
-      if ((bits & 2) !== 0) this.state.pane.scrollRows(-1);
-      else if ((bits & 4) !== 0) this.state.pane.scrollRows(1);
+      this.pointerPoint = point;
+      const bits = this.state.pane.pointerSelect(1, point.x, point.y, this.clickCount, false);
+      this.setEdgeScroll((bits & 6) !== 0);
+      this.selectionDirty = true;
       this.redraw();
     });
     const release = (event: PointerEvent): void => {
+      if (event.type === 'pointercancel') {
+        this.pendingGrip = null;
+        this.grabbed = null;
+        this.selecting = false;
+        this.stopEdgeScroll();
+        return;
+      }
+      if (this.pendingGrip) {
+        // A press on a grip that did not move is a tap on the text under it.
+        this.pendingGrip = null;
+        const point = this.panePoint(event);
+        this.pointerPoint = point;
+        this.state.pane.pointerSelect(0, point.x, point.y, this.clickCount, this.downShift);
+        this.state.pane.pointerSelect(2, point.x, point.y, this.clickCount, false);
+        this.selectionDirty = true;
+        this.redraw();
+        return;
+      }
+      if (this.grabbed) {
+        this.grabbed = null;
+        this.selectionDirty = true;
+        this.redraw();
+        return;
+      }
       if (!this.selecting) return;
       this.selecting = false;
+      this.stopEdgeScroll();
       const point = this.panePoint(event);
-      this.state.pane.pointerSelect(2, point.x, point.y, 1, false);
+      this.state.pane.pointerSelect(2, point.x, point.y, this.clickCount, false);
+      this.selectionDirty = true;
       this.redraw();
     };
     this.canvas.addEventListener('pointerup', release);
@@ -210,12 +321,14 @@ export class TerminalView {
   private scrollByRows(rows: number): void {
     if (rows === 0) return;
     if (this.state.pane.scrollRows(rows) === 0) return;
+    this.selectionDirty = true;
     this.lastGeneration = -1n;
     this.draw();
   }
 
   private scrollToBottom(): void {
     this.state.pane.scrollTo(0, 2);
+    this.selectionDirty = true;
     this.lastGeneration = -1n;
     this.draw();
   }
@@ -232,12 +345,73 @@ export class TerminalView {
     if (behind > 0) this.scrollBadge.textContent = `↑ ${behind}줄`;
   }
 
-  /** The event's point in the core's cell metrics: the renderer and the core round cells differently. */
-  private panePoint(event: PointerEvent | MouseEvent): { x: number; y: number } {
+  /** The event's point on the canvas, in CSS px: the pane's own surface coordinates. */
+  private surfacePoint(event: PointerEvent | MouseEvent): { x: number; y: number } {
     const box = this.canvas.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / this.metrics.cellW) * this.paneCellW;
-    const y = ((event.clientY - box.top) / this.metrics.cellH) * this.paneCellH;
-    return { x, y };
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  }
+
+  /** A surface point in the core's cell metrics: the renderer and the core round cells differently. */
+  private corePoint(x: number, y: number): { x: number; y: number } {
+    return {
+      x: (x / this.metrics.cellW) * this.paneCellW,
+      y: (y / this.metrics.cellH) * this.paneCellH,
+    };
+  }
+
+  private panePoint(event: PointerEvent | MouseEvent): { x: number; y: number } {
+    const surface = this.surfacePoint(event);
+    return this.corePoint(surface.x, surface.y);
+  }
+
+  /** One autoscroll tick of a drag held past an edge: a core Scroll step every 50 ms, as Android's. */
+  private setEdgeScroll(on: boolean): void {
+    if (!on) {
+      window.clearInterval(this.edgeScrollTimer);
+      this.edgeScrollTimer = 0;
+      return;
+    }
+    // A drag's moves keep answering while the tick runs: one run of ticks, not one per move.
+    if (this.edgeScrollTimer !== 0) return;
+    this.edgeScrollTimer = window.setInterval(() => {
+      if (!this.selecting) {
+        this.setEdgeScroll(false);
+        return;
+      }
+      const bits = this.state.pane.pointerSelect(3, this.pointerPoint.x, this.pointerPoint.y, this.clickCount, false);
+      this.selectionDirty = true;
+      this.redraw();
+      if ((bits & 6) === 0) this.setEdgeScroll(false);
+    }, 50);
+  }
+
+  private stopEdgeScroll(): void {
+    this.setEdgeScroll(false);
+  }
+
+  /** A grip dragged: the range is rebuilt with that end at the point and the other end kept. */
+  private dragGrip(event: PointerEvent): void {
+    const end = this.grabbed;
+    if (!end) return;
+    const surface = this.surfacePoint(event);
+    const maxX = Math.max(0, this.canvas.clientWidth - 1);
+    const maxY = Math.max(0, this.canvas.clientHeight - 1);
+    const point = this.corePoint(Math.max(0, Math.min(maxX, surface.x)), Math.max(0, Math.min(maxY, surface.y)));
+    // The kept end's cell centre, fixed when the grip was taken: the range is rebuilt from it,
+    // so re-deriving it from each rebuilt range would walk the kept end along.
+    moveSelectionHandle(this.state.pane, end, point.x, point.y, this.gripAnchor.x, this.gripAnchor.y, this.paneCellW, this.paneCellH);
+    this.selectionDirty = true;
+    this.redraw();
+  }
+
+  /** The kept end of a grip drag, in core px: its cell's centre. */
+  private keptEndPoint(end: SelectionEnd): { x: number; y: number } {
+    const maxX = Math.max(0, this.canvas.clientWidth - 1);
+    const maxY = Math.max(0, this.canvas.clientHeight - 1);
+    const other = end === 'start'
+      ? { x: this.selection.edgeX('end') - this.metrics.cellW / 2, y: this.selection.edgeY('end') - this.metrics.cellH / 2 }
+      : { x: this.selection.edgeX('start') + this.metrics.cellW / 2, y: this.selection.edgeY('start') - this.metrics.cellH / 2 };
+    return this.corePoint(Math.max(0, Math.min(maxX, other.x)), Math.max(0, Math.min(maxY, other.y)));
   }
 
   private redraw(): void {
@@ -256,6 +430,7 @@ export class TerminalView {
     this.copyMode = true;
     this.copyHint.hidden = false;
     this.focus();
+    this.selectionDirty = true;
     this.redraw();
   }
 
@@ -264,6 +439,7 @@ export class TerminalView {
     this.state.pane.copyModeKey(111, false);
     this.copyMode = false;
     this.copyHint.hidden = true;
+    this.selectionDirty = true;
     this.redraw();
   }
 
@@ -317,6 +493,7 @@ export class TerminalView {
     });
     add('전체 선택', () => {
       this.state.pane.copyModeKey(29, false);
+      this.selectionDirty = true;
       this.redraw();
     });
     this.menu.hidden = false;
@@ -366,6 +543,7 @@ export class TerminalView {
       this.client.requestResize(this.state.blockId, cols, rows, this.metrics.cellW, this.metrics.cellH);
     }
     this.state.pane.resize(cols, rows, Math.round(this.metrics.cellW), Math.round(this.metrics.cellH));
+    this.selectionDirty = true;
     this.lastGeneration = -1n;
     this.draw();
   }
@@ -403,6 +581,7 @@ export class TerminalView {
     const problem = this.state.problem ?? (this.state.exitCode !== null ? `프로그램 종료 (${this.state.exitCode})` : '');
     this.status.textContent = problem;
     this.status.style.display = problem ? 'block' : 'none';
+    this.updateSelection();
   }
 
   focus(): void {
@@ -425,8 +604,45 @@ export class TerminalView {
     cancelAnimationFrame(this.raf);
     window.clearTimeout(this.resizeTimer);
     window.clearTimeout(this.hintTimer);
-    this.abort.abort();
+    window.clearInterval(this.edgeScrollTimer);
     this.root.dispatchEvent(new Event('velo-destroy'));
     this.root.remove();
+  }
+
+  /** The grips over the range the core holds: recomputed when a gesture or the view moved it. */
+  private updateSelection(): void {
+    if (this.copyMode || !this.state.pane.hasSelection()) {
+      this.selection.clear();
+      this.selectionShown = false;
+      this.startGrip.hidden = true;
+      this.endGrip.hidden = true;
+      return;
+    }
+    if (!this.selectionDirty && this.selectionShown) return;
+    this.selectionDirty = false;
+    let bounds: SelectionBounds | null = null;
+    try {
+      bounds = selectionBounds(this.state.pane.frame(), this.metrics);
+    } catch {
+      // The pane has no frame to read: no grips until the next draw can read one.
+    }
+    if (!bounds) {
+      this.selection.clear();
+      this.selectionShown = false;
+      this.startGrip.hidden = true;
+      this.endGrip.hidden = true;
+      return;
+    }
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+    this.selection.place(bounds, width, height);
+    this.selectionShown = true;
+    const top = this.canvas.offsetTop;
+    this.startGrip.style.left = `${this.selection.knobX('start')}px`;
+    this.startGrip.style.top = `${this.selection.knobY('start') + top}px`;
+    this.startGrip.hidden = false;
+    this.endGrip.style.left = `${this.selection.knobX('end')}px`;
+    this.endGrip.style.top = `${this.selection.knobY('end') + top}px`;
+    this.endGrip.hidden = false;
   }
 }
