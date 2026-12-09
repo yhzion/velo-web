@@ -305,12 +305,8 @@ const STYLE = `
 .chrome-workspace-toolbar {
   --chrome-control: var(--v-control, 48px);
   --chrome-capsule: var(--v-capsule, 52px);
-  --chrome-cell-inset: 3px;
-  --chrome-icon: var(--v-icon, 24px);
-  --chrome-icon-small: var(--v-icon-small, 17px);
   --chrome-mark: var(--v-mark, 8px);
   --chrome-dot: var(--v-dot, 9px);
-  --chrome-status-icon: var(--v-status-icon, 14px);
   --chrome-tile: var(--v-tab-tile, 30px);
   --chrome-row-remote: 56px;
   --chrome-row-session: 44px;
