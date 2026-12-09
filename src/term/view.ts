@@ -4,6 +4,7 @@
 import type { RexClient, PaneState } from '../rex/client';
 import { drawFrame, measureMetrics, type Metrics } from './render';
 import { androidKeyCode, terminalKey } from './keys';
+import './view.css';
 
 const FONT_SIZE_KEY = 'velo-web:font-size';
 
@@ -16,6 +17,7 @@ export class TerminalView {
   private readonly scrollBadge: HTMLButtonElement;
   private readonly copyHint: HTMLDivElement;
   private readonly menu: HTMLDivElement;
+  private readonly title: HTMLDivElement;
   private metrics: Metrics;
   private fontPx: number;
   private dpr = 1;
@@ -72,11 +74,11 @@ export class TerminalView {
     this.menu.className = 'pane-menu';
     this.menu.hidden = true;
 
-    const title = document.createElement('div');
-    title.className = 'pane-title';
-    title.textContent = state.label;
+    this.title = document.createElement('div');
+    this.title.className = 'pane-title';
+    this.title.textContent = state.label;
 
-    this.root.append(title, this.canvas, this.status, this.scrollBadge, this.copyHint, this.menu, this.ime);
+    this.root.append(this.title, this.canvas, this.status, this.scrollBadge, this.copyHint, this.menu, this.ime);
     this.ctx = this.canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
     this.metrics = measureMetrics(this.ctx, this.fontPx);
     this.bindInput();
@@ -317,10 +319,13 @@ export class TerminalView {
       this.state.pane.copyModeKey(29, false);
       this.redraw();
     });
-    const box = this.root.getBoundingClientRect();
-    this.menu.style.left = `${Math.min(event.clientX - box.left + 4, Math.max(0, box.width - 140))}px`;
-    this.menu.style.top = `${Math.min(event.clientY - box.top + 4, Math.max(0, box.height - 120))}px`;
     this.menu.hidden = false;
+    // Placed after it is shown so that its measured size keeps it inside the pane.
+    const box = this.root.getBoundingClientRect();
+    const left = Math.max(4, Math.min(event.clientX - box.left + 4, box.width - this.menu.offsetWidth - 4));
+    const top = Math.max(4, Math.min(event.clientY - box.top + 4, box.height - this.menu.offsetHeight - 4));
+    this.menu.style.left = `${left}px`;
+    this.menu.style.top = `${top}px`;
   }
 
   private hideMenu(): void {
@@ -339,9 +344,8 @@ export class TerminalView {
   }
 
   private fit(): void {
-    const box = this.root.getBoundingClientRect();
-    const width = Math.max(0, box.width);
-    const height = Math.max(0, box.height - 22);
+    const width = this.root.clientWidth;
+    const height = Math.max(0, this.root.clientHeight - this.title.offsetHeight);
     if (width < 8 || height < 8) return;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.metrics = measureMetrics(this.ctx, this.fontPx);
@@ -383,7 +387,9 @@ export class TerminalView {
     try {
       const frame = drawFrame(this.ctx, this.state.pane, this.metrics, {
         cursorShown: this.blinkOn,
-        selectionColor: 'rgba(88, 196, 220, 0.35)',
+        // The Android selection inverts the cell; the frame the web renderer gets has no
+        // inverted cell, so the tint is chrome's accent (VeloTheme.paneFocus' colour).
+        selectionColor: 'rgba(127, 166, 245, 0.35)',
       });
       if (frame.cols !== this.cols || frame.rows !== this.rows) {
         // The server may hold a size the owner set; show the info rather than fight it.
