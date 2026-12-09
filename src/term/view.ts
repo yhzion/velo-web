@@ -32,9 +32,9 @@ import { downloadFile, saveDownloaded, type DownloadControl, type DownloadHandle
 import { forwardUrl, targetFromLinkAction } from '../app/ports';
 import { TerminalActions, type TerminalCommand } from './terminal-actions';
 import { KeyBar, type KeyBarHost } from './keybar';
+import { readSettingsDocument, updateSettingsDocument } from '../app/settings-store';
 import './view.css';
 
-const FONT_SIZE_KEY = 'velo-web:font-size';
 const LINK_MARK_MS = 700;
 const LINK_SLOP_PX = 8;
 
@@ -209,7 +209,7 @@ export class TerminalView {
       },
       request: (method, payload) => control.request(method, payload),
     });
-    this.fontPx = Number(localStorage.getItem(FONT_SIZE_KEY) ?? 13) || 13;
+    this.fontPx = readSettingsDocument().appearance.fontSizePx;
     this.root = document.createElement('div');
     this.root.className = 'pane';
     this.root.dataset.blockId = state.blockId;
@@ -1437,7 +1437,7 @@ export class TerminalView {
 
   setFontSize(px: number): void {
     this.fontPx = Math.max(8, Math.min(28, px));
-    localStorage.setItem(FONT_SIZE_KEY, String(this.fontPx));
+    updateSettingsDocument({ appearance: { fontSizePx: this.fontPx } });
     this.fit();
   }
 

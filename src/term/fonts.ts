@@ -8,6 +8,8 @@
 //! Nothing in this file touches the network — the default stack only names locally installed
 //! families, and an import is a `File` the person picked.
 
+import { LEGACY_KEYS, readSettingsDocument, updateSettingsDocument } from '../app/settings-store';
+
 /** How a program that asks for no cursor shape draws it (Android's `CursorStyle`). */
 export type CursorStyle = 'block' | 'bar' | 'underline';
 
@@ -34,18 +36,18 @@ export interface AppearanceSettings {
   textContrast: boolean;
 }
 
-/** The localStorage keys this module owns. Values are strings, read defensively. */
+/** The legacy localStorage keys this module used; the store migrates them into `appearance`. */
 export const STORAGE_KEYS = {
   /** A `FontFamily.id`. */
-  fontFamily: 'velo-web:font',
+  fontFamily: LEGACY_KEYS.fontFamily,
   /** An integer px value, 8..28 (also what `view.ts` already stores). */
-  fontSizePx: 'velo-web:font-size',
+  fontSizePx: LEGACY_KEYS.fontSizePx,
   /** `block` | `bar` | `underline`. */
-  cursorStyle: 'velo-web:cursor-style',
+  cursorStyle: LEGACY_KEYS.cursorStyle,
   /** `1` or `0`. */
-  forceCursorStyle: 'velo-web:force-cursor-style',
+  forceCursorStyle: LEGACY_KEYS.forceCursorStyle,
   /** `1` or `0`; on by default, as in Rex. */
-  textContrast: 'velo-web:text-contrast',
+  textContrast: LEGACY_KEYS.textContrast,
 } as const;
 
 export const FONT_SIZE_MIN = 8;
@@ -344,23 +346,6 @@ if (typeof window !== 'undefined') {
 
 // --- Settings storage --------------------------------------------------------------------
 
-function readKey(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    // Private mode may refuse storage; defaults still apply.
-    return null;
-  }
-}
-
-function writeKey(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // The setting still applies to this page; only persistence is lost.
-  }
-}
-
 /** Clamp a font size to what the canvas can lay out, rounding to whole pixels. */
 export function clampFontSize(px: number): number {
   if (!Number.isFinite(px)) return DEFAULT_FONT_SIZE;
@@ -372,25 +357,19 @@ export function parseCursorStyle(value: string | null | undefined): CursorStyle 
   return value === 'bar' || value === 'underline' || value === 'block' ? value : 'block';
 }
 
-function parseBool(value: string | null, fallback: boolean): boolean {
-  if (value === '1' || value === 'true') return true;
-  if (value === '0' || value === 'false') return false;
-  return fallback;
-}
-
 /** The saved appearance, sanitized and with defaults for anything missing or invalid. */
 export function loadAppearance(): AppearanceSettings {
-  const savedFamily = readKey(STORAGE_KEYS.fontFamily);
+  const saved = readSettingsDocument().appearance;
   const family =
-    savedFamily && (bundledById.has(savedFamily) || importedById.has(savedFamily))
-      ? savedFamily
+    saved.fontFamily !== '' && (bundledById.has(saved.fontFamily) || importedById.has(saved.fontFamily))
+      ? saved.fontFamily
       : DEFAULT_FONT_FAMILY_ID;
   return {
     fontFamily: family,
-    fontSizePx: clampFontSize(Number(readKey(STORAGE_KEYS.fontSizePx) ?? DEFAULT_FONT_SIZE)),
-    cursorStyle: parseCursorStyle(readKey(STORAGE_KEYS.cursorStyle)),
-    forceCursorStyle: parseBool(readKey(STORAGE_KEYS.forceCursorStyle), false),
-    textContrast: parseBool(readKey(STORAGE_KEYS.textContrast), true),
+    fontSizePx: clampFontSize(saved.fontSizePx),
+    cursorStyle: parseCursorStyle(saved.cursorStyle),
+    forceCursorStyle: saved.forceCursorStyle === true,
+    textContrast: saved.textContrast !== false,
   };
 }
 
@@ -423,11 +402,15 @@ export function saveAppearance(patch: Partial<AppearanceSettings>): AppearanceSe
   next.forceCursorStyle = next.forceCursorStyle === true;
   next.textContrast = next.textContrast !== false;
 
-  writeKey(STORAGE_KEYS.fontFamily, next.fontFamily);
-  writeKey(STORAGE_KEYS.fontSizePx, String(next.fontSizePx));
-  writeKey(STORAGE_KEYS.cursorStyle, next.cursorStyle);
-  writeKey(STORAGE_KEYS.forceCursorStyle, next.forceCursorStyle ? '1' : '0');
-  writeKey(STORAGE_KEYS.textContrast, next.textContrast ? '1' : '0');
+  updateSettingsDocument({
+    appearance: {
+      fontFamily: next.fontFamily,
+      fontSizePx: next.fontSizePx,
+      cursorStyle: next.cursorStyle,
+      forceCursorStyle: next.forceCursorStyle,
+      textContrast: next.textContrast,
+    },
+  });
 
   emit(next);
   return next;

@@ -4,6 +4,13 @@
 //! localStorage and reports it through `onApply`. Integration (a settings button in `app.ts`) only
 //! needs to call `openSettings()`, or listen to `subscribeSettings` / the `velo:settings` event.
 
+import {
+  SETTINGS_STORE_KEY,
+  readSettingsDocument,
+  updateSettingsDocument,
+  type SettingsDocument,
+} from './settings-store';
+
 /** The cursor shape a program that asks for none is drawn with. */
 export type CursorStyle = 'block' | 'bar' | 'underline';
 
@@ -68,14 +75,11 @@ export interface SettingsChange {
 
 export type SettingsListener = (values: SettingsValues) => void;
 
-/** The one localStorage entry the settings are stored in. */
-export const SETTINGS_STORAGE_KEY = 'velo-web.settings.v1';
+/** The one localStorage entry the settings are stored in (the shared store of #113). */
+export const SETTINGS_STORAGE_KEY = SETTINGS_STORE_KEY;
 
 /** Fired on `window` with the whole settings as `detail` after every applied change. */
 export const SETTINGS_EVENT = 'velo:settings';
-
-/** The schema version written beside the values; readers accept older and unknown versions. */
-const SCHEMA_VERSION = 1;
 
 const CURSOR_STYLES: readonly CursorStyle[] = ['block', 'bar', 'underline'];
 const KEY_BAR_LAYOUTS: readonly KeyBarLayout[] = ['one-row', 'two-rows'];
@@ -183,38 +187,39 @@ function diffSettings(before: SettingsValues, after: SettingsValues): SettingsPa
   return paths;
 }
 
-/** `localStorage`, or null where it is unavailable (private mode, disabled storage). */
-function settingsStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
+/** This module's settings as the shared document holds them. */
+function settingsFromDocument(document: SettingsDocument): SettingsValues {
+  return sanitizeSettings({
+    appearance: {
+      fontSize: document.appearance.fontSizePx,
+      cursorStyle: document.appearance.cursorStyle,
+      textContrast: document.appearance.textContrast,
+    },
+    keyboard: document.keyboard,
+    notifications: document.notifications,
+  });
 }
 
 /** Read the saved settings, filling gaps and out-of-range values with defaults. */
 export function loadSettings(): SettingsValues {
-  const storage = settingsStorage();
-  if (!storage) return defaultSettings();
-  try {
-    const text = storage.getItem(SETTINGS_STORAGE_KEY);
-    return sanitizeSettings(text === null ? null : (JSON.parse(text) as unknown));
-  } catch {
-    return defaultSettings();
-  }
+  return settingsFromDocument(readSettingsDocument());
 }
 
+/** Persist the three settings sections; the store keeps remotes, macros and rules untouched. */
 function writeSettings(values: SettingsValues): void {
-  const storage = settingsStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(
-      SETTINGS_STORAGE_KEY,
-      JSON.stringify({ version: SCHEMA_VERSION, ...values }),
-    );
-  } catch {
-    // A full or unavailable storage keeps the settings for this page only.
-  }
+  updateSettingsDocument({
+    appearance: {
+      fontSizePx: values.appearance.fontSize,
+      cursorStyle: values.appearance.cursorStyle,
+      textContrast: values.appearance.textContrast,
+    },
+    keyboard: values.keyboard,
+    notifications: {
+      enabled: values.notifications.enabled,
+      sounds: values.notifications.sounds,
+      volume: values.notifications.volume,
+    },
+  });
 }
 
 const listeners = new Set<SettingsListener>();
