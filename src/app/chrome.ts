@@ -23,8 +23,9 @@
 //!   - toolbar — `GlassIconButton` and the command capsule of the sidebar head, applied to the web
 //!     client's pane actions (New Tab, splits, Close Pane, Copy Mode, font size).
 //!
-//! Sizes are the web's dense scale (13 px chrome text, 240 px sidebar) sampled from the Android
-//! tokens (`theme/Metrics.kt`: 48 dp controls, 56 dp rows, 8–9 dp dots). Colours, type, spacing and
+//! Geometry is the Android board at Medium (`docs/design/tokens.json`: 48 px controls, 52 px capsule,
+//! 56 px rows, 30 px tile, 8–9 px marks) on the web's dense 13 px chrome type; the fixture sidebar
+//! is the token 320 px. Colours, type, spacing and
 //! radii are `docs/design/tokens.json` (repeated as `--v-*` in `src/style.css`); each root maps the
 //! surface group it sits on (sidebar or chrome) to its own `--chrome-*` names, with the token values
 //! as fallbacks for a page that has not loaded the sheet.
@@ -265,6 +266,16 @@ const ICONS: Record<ChromeIconName, readonly string[]> = {
   ],
 };
 
+/** Optical sizes from `docs/design/tokens.json` at Medium (control 23.8, small 17, status 13.6). */
+const ICON_SIZE = {
+  control: 24,
+  small: 17,
+  row: 22,
+  device: 20,
+  status: 14,
+  tile: 18,
+} as const;
+
 const CONNECTION_WORDS: Record<ConnectionState, string> = {
   connected: '연결됨',
   connecting: '연결 중',
@@ -282,6 +293,33 @@ const ACTIVITY_WORDS: Record<ActivityState, string> = {
 };
 
 const STYLE = `
+/* Geometry is the Android board at Medium (docs/design/tokens.json): 48 px controls, the 52 px
+   glass capsule with 48 cells and a 3 px inset, 30 px tab tile, 8 px mark, 9 px dot, 14 px status
+   icon, 56 px remote and tab rows, 44 px session header, 53 px This Device, 72 px toolbar with its
+   12/12/10/6 padding. Type stays the web's dense 13 px chrome scale.
+   Android defines no hover, press or focus for these controls (baseline gaps §3), so the web adds
+   them inside the row's own surface group only: hover glassSelected, press glass with an accent
+   rim, focus a 2 px accent ring. No new hue. */
+.chrome-sidebar,
+.chrome-tabstrip,
+.chrome-workspace-toolbar {
+  --chrome-control: var(--v-control, 48px);
+  --chrome-capsule: var(--v-capsule, 52px);
+  --chrome-cell-inset: 3px;
+  --chrome-icon: var(--v-icon, 24px);
+  --chrome-icon-small: var(--v-icon-small, 17px);
+  --chrome-mark: var(--v-mark, 8px);
+  --chrome-dot: var(--v-dot, 9px);
+  --chrome-status-icon: var(--v-status-icon, 14px);
+  --chrome-tile: var(--v-tab-tile, 30px);
+  --chrome-row-remote: 56px;
+  --chrome-row-session: 44px;
+  --chrome-row-tab: 56px;
+  --chrome-row-device: 53px;
+  --chrome-toolbar-height: 72px;
+  --chrome-row-pad: 17px;
+  --chrome-row-gap: 12px;
+}
 .chrome-sidebar {
   --chrome-surface: var(--v-sidebar, #0b0c11);
   --chrome-text: var(--v-text-sidebar, #f3f4f9);
@@ -338,19 +376,25 @@ const STYLE = `
 .chrome-sidebar-toolbar {
   display: flex;
   align-items: center;
-  gap: var(--v-s4, 4px);
-  min-height: 48px;
-  padding: var(--v-s4, 4px) 0 6px;
+  gap: var(--v-s8, 8px);
+  min-height: var(--chrome-toolbar-height);
+  padding: var(--v-s12, 12px) var(--v-s12, 12px) 10px 6px;
 }
 .chrome-spacer { flex: 1; }
 .chrome-tool-group {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
+  box-sizing: border-box;
+  height: var(--chrome-capsule);
   padding: 2px;
   border: var(--v-edge, 1px) solid var(--chrome-glass-edge);
-  border-radius: var(--v-r-pill, 24px);
+  border-radius: 999px;
   background: var(--chrome-glass);
+}
+.chrome-tool-group .chrome-icon-btn {
+  width: var(--chrome-control);
+  height: var(--chrome-control);
 }
 
 button.chrome-icon-btn,
@@ -361,21 +405,29 @@ button.chrome-tool {
   gap: 6px;
   flex: none;
   padding: 0;
-  color: var(--chrome-secondary);
-  background: transparent;
-  border: var(--v-edge, 1px) solid transparent;
-  border-radius: var(--v-r-pill, 24px);
+  color: var(--chrome-text);
+  background: var(--chrome-glass);
+  border: var(--v-edge, 1px) solid var(--chrome-glass-edge);
+  border-radius: 999px;
   cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
-button.chrome-icon-btn { width: 28px; height: 28px; }
-.chrome-sidebar-toolbar button.chrome-icon-btn { width: 36px; height: 36px; }
-button.chrome-tool { width: 28px; height: 28px; }
-button.chrome-tool.chrome-tool-labelled { width: auto; padding: 0 var(--v-s8, 8px); }
-button.chrome-icon-btn:hover:not(:disabled),
-button.chrome-tool:hover:not(:disabled) {
+button.chrome-icon-btn,
+button.chrome-tool { width: var(--chrome-control); height: var(--chrome-control); }
+button.chrome-tool.chrome-tool-labelled {
+  width: auto;
+  padding: 0 var(--v-s12, 12px);
+}
+button.chrome-icon-btn:hover:not(:disabled):not([aria-pressed='true']),
+button.chrome-tool:hover:not(:disabled):not([aria-pressed='true']) {
   color: var(--chrome-text);
   background: var(--chrome-glass-selected);
-  border-color: var(--chrome-glass-selected);
+  border-color: var(--chrome-glass-edge);
+}
+button.chrome-icon-btn:active:not(:disabled):not([aria-pressed='true']),
+button.chrome-tool:active:not(:disabled):not([aria-pressed='true']) {
+  background: var(--chrome-glass);
+  border-color: var(--chrome-accent);
 }
 button.chrome-icon-btn[aria-pressed='true'],
 button.chrome-tool[aria-pressed='true'] {
@@ -386,8 +438,8 @@ button.chrome-tool[aria-pressed='true'] {
 button.chrome-icon-btn:disabled,
 button.chrome-tool:disabled {
   color: var(--chrome-disabled);
-  background: transparent;
-  border-color: transparent;
+  background: var(--chrome-glass);
+  border-color: var(--chrome-glass-edge);
   cursor: default;
 }
 button.chrome-icon-btn.chrome-has-badge,
@@ -396,36 +448,49 @@ button.chrome-icon-btn.chrome-has-badge::after,
 button.chrome-tool.chrome-has-badge::after {
   content: '';
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 7px;
-  height: 7px;
+  top: 6px;
+  right: 6px;
+  width: var(--chrome-dot);
+  height: var(--chrome-dot);
   border-radius: 50%;
   background: var(--chrome-accent);
-  box-shadow: 0 0 0 2px var(--chrome-surface);
+  box-shadow: 0 0 0 2px var(--chrome-glass);
+}
+button.chrome-icon-btn[aria-pressed='true'].chrome-has-badge::after,
+button.chrome-tool[aria-pressed='true'].chrome-has-badge::after {
+  background: var(--chrome-on-accent);
+  box-shadow: 0 0 0 2px var(--chrome-accent);
 }
 .chrome-tool-label {
   font-size: var(--chrome-font-section);
   line-height: var(--v-line-section, 14px);
   font-weight: var(--chrome-weight-medium);
 }
+.chrome-sidebar button:focus-visible,
+.chrome-tabstrip button:focus-visible,
+.chrome-workspace-toolbar button:focus-visible {
+  outline: 2px solid var(--chrome-accent);
+  outline-offset: -2px;
+}
 
 .chrome-device {
   display: flex;
   align-items: center;
-  gap: var(--v-s8, 8px);
+  gap: var(--chrome-row-gap);
   width: 100%;
-  min-height: 40px;
+  min-height: var(--chrome-row-device);
   padding: var(--v-s4, 4px) var(--v-s8, 8px);
   text-align: left;
   color: var(--chrome-text);
   background: transparent;
   border: 0;
   border-bottom: var(--v-edge, 1px) solid var(--chrome-divider);
-  border-radius: var(--v-r-pill, 24px);
+  border-radius: 999px;
   cursor: pointer;
+  transition: background-color 120ms ease;
 }
-.chrome-device:hover { background: var(--chrome-selected); }
+.chrome-device:hover,
+.chrome-device:active { background: var(--chrome-selected); }
 .chrome-device-text {
   display: flex;
   flex-direction: column;
@@ -456,7 +521,7 @@ button.chrome-tool.chrome-has-badge::after {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
   min-height: 0;
 }
 .chrome-remotes { overflow-y: auto; flex: 1; }
@@ -466,40 +531,57 @@ button.chrome-tool.chrome-has-badge::after {
 .chrome-row-wrap {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--v-s4, 4px);
   min-width: 0;
 }
+.chrome-row-wrap > .chrome-icon-btn { width: 40px; height: 44px; }
 .chrome-row {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--v-s8, 8px);
-  padding: 5px var(--v-s8, 8px);
+  gap: var(--chrome-row-gap);
+  padding: 6px var(--v-s12, 12px) 6px var(--chrome-row-pad);
   text-align: left;
   color: inherit;
   background: transparent;
   border: var(--v-edge, 1px) solid transparent;
-  border-radius: var(--v-r-pill, 24px);
+  border-radius: 999px;
   cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 .chrome-row:hover { background: var(--chrome-selected); }
 .chrome-row[aria-current='true'] {
   background: var(--chrome-selected);
   border-color: var(--chrome-divider);
 }
+.chrome-row:active {
+  background: var(--chrome-glass);
+  border-color: var(--chrome-glass-edge);
+}
 .chrome-row[data-greyed='true'] .chrome-row-title { color: var(--chrome-secondary); }
 .chrome-row[data-greyed='true'] .chrome-row-note { color: var(--chrome-disabled); }
 
-.chrome-remote-row { min-height: 42px; }
-.chrome-session-row { min-height: 33px; }
-.chrome-tab-row { min-height: 30px; }
+.chrome-remote-row {
+  min-height: var(--chrome-row-remote);
+  padding: var(--v-s4, 4px) var(--v-s4, 4px) var(--v-s4, 4px) 18px;
+}
+.chrome-session-row {
+  min-height: var(--chrome-row-session);
+  padding: 0 var(--v-s4, 4px) 0 20px;
+  gap: var(--v-s4, 4px);
+}
+.chrome-tab-row {
+  min-height: var(--chrome-row-tab);
+  padding: 6px 6px 6px var(--v-s12, 12px);
+}
 
 .chrome-row-icon {
   display: inline-flex;
   flex: none;
   color: var(--chrome-secondary);
 }
+.chrome-row-icon svg { display: block; }
 .chrome-row-icon[data-accent='true'] { color: var(--chrome-accent); }
 .chrome-row-icon[data-greyed='true'] { color: var(--chrome-disabled); }
 
@@ -542,13 +624,16 @@ button.chrome-tool.chrome-has-badge::after {
   flex: none;
   color: var(--chrome-secondary);
 }
-.chrome-chevron svg { transition: transform 120ms ease; }
+.chrome-chevron svg { display: block; transition: transform 120ms ease; }
 .chrome-row[aria-expanded='false'] .chrome-chevron svg { transform: rotate(-90deg); }
 
+/* A state dot is sizes.mark (8); a waiting or failed mark is sizes.dot (9), the waiting one ringed
+   in the surface behind it like the boards draw it. */
 .chrome-dot {
   flex: none;
-  width: 6px;
-  height: 6px;
+  box-sizing: border-box;
+  width: var(--chrome-mark);
+  height: var(--chrome-mark);
   border-radius: 50%;
   background: var(--chrome-secondary);
 }
@@ -562,59 +647,75 @@ button.chrome-tool.chrome-has-badge::after {
   border: var(--v-edge, 1px) solid var(--chrome-secondary);
 }
 
+/* Working dots: three 5 px dots 4 px apart (WorkingDots 5/4), lit one after another. Android
+   runs a 660 ms cycle (3 x 220 ms) with alpha .45 + .55 * smoothstep; the same wave here. */
 .chrome-dots {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex: none;
 }
 .chrome-dots i {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--chrome-accent);
-  opacity: 0.35;
-  animation: chrome-dot-wave 0.66s infinite;
+  opacity: 0.45;
+  animation: chrome-dot-wave 660ms ease-in-out infinite;
 }
-.chrome-dots i:nth-child(2) { animation-delay: 0.22s; }
-.chrome-dots i:nth-child(3) { animation-delay: 0.44s; }
+.chrome-dots i:nth-child(2) { animation-delay: 220ms; }
+.chrome-dots i:nth-child(3) { animation-delay: 440ms; }
 @keyframes chrome-dot-wave {
-  0%, 100% { opacity: 0.35; }
-  30% { opacity: 1; }
+  0% { opacity: 1; }
+  33.33% { opacity: 0.45; }
+  66.66% { opacity: 0.45; }
+  100% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chrome-dots i { animation: none; opacity: 1; }
   .chrome-chevron svg { transition: none; }
+  button.chrome-icon-btn,
+  button.chrome-tool,
+  .chrome-device,
+  .chrome-row,
+  .chrome-tab,
+  .chrome-tab-select,
+  .chrome-new-session,
+  .chrome-add-remote { transition: none; }
 }
 .chrome-waiting {
   flex: none;
-  width: 7px;
-  height: 7px;
+  box-sizing: border-box;
+  width: var(--chrome-dot);
+  height: var(--chrome-dot);
   border-radius: 50%;
   background: var(--chrome-warning);
   box-shadow: 0 0 0 2px var(--chrome-surface);
 }
 .chrome-failed {
   flex: none;
-  width: 6px;
-  height: 6px;
+  width: var(--chrome-dot);
+  height: var(--chrome-dot);
   border-radius: 50%;
   background: var(--chrome-danger);
 }
 .chrome-muted,
 .chrome-offline { display: inline-flex; flex: none; color: var(--chrome-secondary); }
+.chrome-muted svg,
+.chrome-offline svg { display: block; }
 
 .chrome-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: var(--chrome-tile);
+  height: var(--chrome-tile);
   border-radius: var(--v-r-tile, 8px);
   color: var(--chrome-secondary);
   background: color-mix(in srgb, var(--chrome-text) 8%, transparent);
 }
+.chrome-tile svg { display: block; }
 .chrome-tile[data-activity='busy'] { color: var(--chrome-accent); }
 .chrome-tile[data-activity='waiting'] { color: var(--chrome-warning); }
 .chrome-tile[data-activity='failed'] { color: var(--chrome-danger); }
@@ -624,31 +725,43 @@ button.chrome-tool.chrome-has-badge::after {
   display: flex;
   align-items: center;
   gap: var(--v-s8, 8px);
-  min-height: 32px;
+  min-height: 40px;
   margin-left: 14px;
-  padding: var(--v-s4, 4px) var(--v-s12, 12px);
+  padding: 0 var(--v-s16, 16px);
   align-self: flex-start;
   color: var(--chrome-text);
   background: var(--chrome-glass);
   border: var(--v-edge, 1px) solid var(--chrome-glass-edge);
-  border-radius: var(--v-r-pill, 24px);
+  border-radius: 999px;
   cursor: pointer;
   font-size: var(--chrome-font-section);
   font-weight: var(--chrome-weight-medium);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 .chrome-add-remote {
   margin-left: 0;
   align-self: stretch;
   justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 var(--v-s8, 8px);
   color: var(--chrome-secondary);
   background: transparent;
   border-color: transparent;
 }
-.chrome-add-remote:hover,
-.chrome-new-session:hover {
+.chrome-new-session:hover,
+.chrome-add-remote:hover {
   color: var(--chrome-text);
   background: var(--chrome-glass-selected);
   border-color: var(--chrome-glass-edge);
+}
+.chrome-new-session:active {
+  background: var(--chrome-glass);
+  border-color: var(--chrome-accent);
+}
+.chrome-add-remote:active {
+  color: var(--chrome-text);
+  background: var(--chrome-selected);
+  border-color: transparent;
 }
 .chrome-empty {
   margin: 0;
@@ -662,7 +775,7 @@ button.chrome-tool.chrome-has-badge::after {
   align-items: flex-end;
   gap: var(--v-s4, 4px);
   padding: var(--v-s8, 8px) var(--v-s8, 8px) 0;
-  min-height: 34px;
+  min-height: 40px;
   overflow-x: auto;
 }
 .chrome-tab {
@@ -673,6 +786,7 @@ button.chrome-tool.chrome-has-badge::after {
   border: var(--v-edge, 1px) solid transparent;
   border-bottom: 0;
   border-radius: var(--v-r-tile, 8px) var(--v-r-tile, 8px) 0 0;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 .chrome-tab[data-active='true'] {
   background: var(--chrome-selected);
@@ -681,19 +795,23 @@ button.chrome-tool.chrome-has-badge::after {
 .chrome-tab-select {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--v-s8, 8px);
   min-width: 0;
-  padding: var(--v-s4, 4px) var(--v-s4, 4px) var(--v-s4, 4px) var(--v-s8, 8px);
+  min-height: 30px;
+  height: 30px;
+  padding: 0 6px 0 var(--v-s8, 8px);
   color: var(--chrome-secondary);
   background: transparent;
   border: 0;
   border-radius: var(--v-r-tile, 8px) 0 0 0;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .chrome-tab:not([data-active='true']) .chrome-tab-select:hover {
   color: var(--chrome-text);
   background: var(--chrome-selected);
 }
+.chrome-tab-select:active { background: var(--chrome-glass); }
 .chrome-tab[data-active='true'] .chrome-tab-select { color: var(--chrome-text); }
 .chrome-tab-label {
   overflow: hidden;
@@ -703,14 +821,29 @@ button.chrome-tool.chrome-has-badge::after {
   line-height: var(--v-line-section, 14px);
   font-weight: var(--chrome-weight-medium);
 }
-.chrome-tab .chrome-icon-btn { width: 24px; height: 24px; margin-right: 2px; }
-.chrome-tabstrip > .chrome-icon-btn { align-self: center; }
+.chrome-tab .chrome-icon-btn {
+  width: 24px;
+  height: 24px;
+  margin-right: 2px;
+  background: transparent;
+  border-color: transparent;
+}
+.chrome-tab .chrome-icon-btn:hover:not(:disabled) {
+  background: var(--chrome-glass-selected);
+  border-color: var(--chrome-glass-edge);
+}
+.chrome-tabstrip > .chrome-icon-btn {
+  align-self: center;
+  width: 32px;
+  height: 32px;
+}
 
 .chrome-workspace-toolbar {
   display: flex;
   align-items: center;
-  gap: var(--v-s4, 4px);
-  padding: 6px var(--v-s8, 8px);
+  gap: var(--v-s8, 8px);
+  min-height: var(--chrome-toolbar-height);
+  padding: var(--v-s12, 12px) var(--v-s12, 12px) 10px 6px;
   border-bottom: var(--v-edge, 1px) solid var(--chrome-divider);
 }
 
@@ -718,14 +851,14 @@ button.chrome-tool.chrome-has-badge::after {
   display: flex;
   gap: var(--v-s12, 12px);
   height: 100%;
-  min-height: 320px;
+  min-height: 480px;
   padding: var(--v-s12, 12px);
   background: var(--v-backdrop, #000000);
 }
 .chrome-fixture-sidebar {
   display: flex;
   flex-direction: column;
-  width: 240px;
+  width: 320px;
   flex: none;
   padding: var(--v-s8, 8px);
   border: var(--v-edge, 1px) solid var(--v-divider, #2b2c30);
@@ -812,7 +945,7 @@ function activityMarks(activity: ActivityState | undefined): HTMLElement | null 
 
 function chevron(): HTMLElement {
   const wrap = element('span', 'chrome-chevron');
-  wrap.append(icon('chevron', 16));
+  wrap.append(icon('chevron', ICON_SIZE.small));
   return wrap;
 }
 
@@ -862,7 +995,7 @@ function toolButton(
     `${className}${labelled ? ' chrome-tool-labelled' : ''}${model.badge ? ' chrome-has-badge' : ''}`,
     model.label,
   );
-  if (model.icon) node.append(icon(model.icon, labelled ? 16 : 18));
+  if (model.icon) node.append(icon(model.icon, labelled ? ICON_SIZE.small : ICON_SIZE.control));
   if (model.text) {
     const glyph = element('span', 'chrome-tool-label');
     glyph.textContent = model.text;
@@ -906,7 +1039,7 @@ function renderDeviceRow(model: DeviceRowModel): HTMLButtonElement {
   const spokeName = model.name === 'This Device' ? null : model.name;
   const row = button('chrome-device', spoken('이 기기', spokeName, address, model.statusText));
   const iconWrap = element('span', 'chrome-row-icon');
-  iconWrap.append(icon(model.icon ?? 'laptop', 18));
+  iconWrap.append(icon(model.icon ?? 'laptop', ICON_SIZE.device));
   const text = element('span', 'chrome-device-text');
   const name = element('span', 'chrome-device-name');
   name.textContent = model.name;
@@ -937,7 +1070,7 @@ function renderSessionTab(
   const tile = element('span', 'chrome-tile');
   tile.dataset.activity = tab.activity ?? 'idle';
   tile.setAttribute('aria-hidden', 'true');
-  tile.append(icon('terminal', 14));
+  tile.append(icon('terminal', ICON_SIZE.tile));
   const text = element('span', 'chrome-row-text');
   const title = element('span', 'chrome-row-title');
   title.textContent = tab.label;
@@ -952,19 +1085,19 @@ function renderSessionTab(
   if (mark) row.append(mark);
   if (tab.offline) {
     const offline = element('span', 'chrome-offline');
-    offline.append(icon('cloud-off', 14));
+    offline.append(icon('cloud-off', ICON_SIZE.status));
     row.append(offline);
   }
   if (tab.muted) {
     const muted = element('span', 'chrome-muted');
-    muted.append(icon('volume-off', 14));
+    muted.append(icon('volume-off', ICON_SIZE.status));
     row.append(muted);
   }
   row.addEventListener('click', () => callbacks.onSelectTab?.(remote.id, session.id, tab.id));
   wrap.append(row);
   if (tab.close) {
     const close = button('chrome-icon-btn chrome-tab-close', `탭 닫기: ${tab.label}`);
-    close.append(icon('close', 14));
+    close.append(icon('close', ICON_SIZE.status));
     close.disabled = tab.closeDisabled === true;
     close.addEventListener('click', () => callbacks.onCloseTab?.(remote.id, session.id, tab.id));
     wrap.append(close);
@@ -1000,13 +1133,13 @@ function renderSession(
   wrap.append(row);
   if (session.connected !== false) {
     const add = button('chrome-icon-btn', `새 탭: ${session.label}`);
-    add.append(icon('add', 16));
+    add.append(icon('add', ICON_SIZE.small));
     add.addEventListener('click', () => callbacks.onNewTab?.(remote.id, session.id));
     wrap.append(add);
   }
   if (session.menu !== false) {
     const menu = button('chrome-icon-btn', `세션 메뉴: ${session.label}`);
-    menu.append(icon('more', 16));
+    menu.append(icon('more', ICON_SIZE.small));
     menu.addEventListener('click', () => callbacks.onSessionMenu?.(remote.id, session.id));
     wrap.append(menu);
   }
@@ -1037,7 +1170,7 @@ function renderRemote(
   const iconWrap = element('span', 'chrome-row-icon');
   if (row.active) iconWrap.dataset.accent = 'true';
   if (greyed) iconWrap.dataset.greyed = 'true';
-  iconWrap.append(icon(row.icon ?? 'laptop', 18));
+  iconWrap.append(icon(row.icon ?? 'laptop', ICON_SIZE.row));
   const text = element('span', 'chrome-row-text');
   const title = element('span', 'chrome-row-title');
   title.textContent = row.label;
@@ -1064,7 +1197,7 @@ function renderRemote(
   wrap.append(node);
   if (row.menu !== false) {
     const menu = button('chrome-icon-btn', `원격 메뉴: ${row.label}`);
-    menu.append(icon('more', 16));
+    menu.append(icon('more', ICON_SIZE.small));
     menu.addEventListener('click', () => callbacks.onRemoteMenu?.(row.id));
     wrap.append(menu);
   }
@@ -1078,7 +1211,7 @@ function renderRemote(
   } else if (expanded && row.canNewSession) {
     const add = button('chrome-new-session', `새 세션: ${row.label}`);
     const glyph = element('span', 'chrome-row-icon');
-    glyph.append(icon('add', 16));
+    glyph.append(icon('add', ICON_SIZE.small));
     const label = element('span');
     label.textContent = '새 세션';
     add.append(glyph, label);
@@ -1145,7 +1278,7 @@ export function renderSidebar(model: SidebarModel, callbacks: SidebarCallbacks =
   if (model.addRemote !== false) {
     const add = button('chrome-add-remote', '원격 추가');
     const glyph = element('span', 'chrome-row-icon');
-    glyph.append(icon('add', 16));
+    glyph.append(icon('add', ICON_SIZE.small));
     const label = element('span');
     label.textContent = '원격 추가';
     add.append(glyph, label);
@@ -1180,7 +1313,7 @@ export function renderTabStrip(
     const tile = element('span', 'chrome-tile');
     tile.dataset.activity = tab.activity ?? 'idle';
     tile.setAttribute('aria-hidden', 'true');
-    tile.append(icon('terminal', 14));
+    tile.append(icon('terminal', ICON_SIZE.tile));
     const label = element('span', 'chrome-tab-label');
     label.textContent = tab.label;
     select.append(tile, label);
@@ -1188,12 +1321,12 @@ export function renderTabStrip(
     if (mark) select.append(mark);
     if (tab.offline) {
       const offline = element('span', 'chrome-offline');
-      offline.append(icon('cloud-off', 14));
+      offline.append(icon('cloud-off', ICON_SIZE.status));
       select.append(offline);
     }
     if (tab.muted) {
       const muted = element('span', 'chrome-muted');
-      muted.append(icon('volume-off', 14));
+      muted.append(icon('volume-off', ICON_SIZE.status));
       select.append(muted);
     }
     select.addEventListener('click', () => callbacks.onSelect?.(tab.id));
@@ -1201,7 +1334,7 @@ export function renderTabStrip(
 
     if (tab.closable !== false) {
       const close = button('chrome-icon-btn chrome-tab-close', `탭 닫기: ${tab.label}`);
-      close.append(icon('close', 14));
+      close.append(icon('close', ICON_SIZE.status));
       close.disabled = tab.closeDisabled === true;
       close.addEventListener('click', () => callbacks.onClose?.(tab.id));
       item.append(close);
@@ -1211,7 +1344,7 @@ export function renderTabStrip(
 
   if (model.canAdd) {
     const add = button('chrome-icon-btn', '새 탭');
-    add.append(icon('add', 16));
+    add.append(icon('add', ICON_SIZE.small));
     add.addEventListener('click', () => callbacks.onAdd?.());
     root.append(add);
   }
