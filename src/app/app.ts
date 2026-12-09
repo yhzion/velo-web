@@ -55,7 +55,8 @@ import {
   type ActivityState,
   type BlockEventName,
 } from './activity';
-import { NotificationCenter } from './notify';
+import { NotificationCenter, type AlertKind } from './notify';
+import { SoundEngine, soundForActivity, soundForAlert, type SoundPreferences } from './sounds';
 import { PromptCenter, type PromptClientReply, type PromptEvent } from './prompts';
 import { Places, type Place } from './places';
 
@@ -95,6 +96,19 @@ function create<K extends keyof HTMLElementTagNameMap>(
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+/** The notification rule an activity state answers to, for the pane's mute/kind gate. */
+function activityAlertKind(state: string): AlertKind | null {
+  switch (state) {
+    case 'blocked':
+      return 'blocked';
+    case 'failed':
+      return 'error';
+    case 'done':
+      return 'done';
+    default:
+      return null;
+  }
 }
 
 /**
@@ -142,6 +156,8 @@ export class App {
   /** The prompt center (#34); its reply path uses the client's request. */
   readonly prompts: PromptCenter;
   readonly remotes: RemoteStore;
+  /** The WebAudio activity sounds; `window.veloWeb.sounds.state()` is the test hook. */
+  readonly sounds: SoundEngine;
 
   private readonly views = new Map<string, TerminalView>();
   private readonly address: HTMLInputElement;
@@ -184,6 +200,8 @@ export class App {
   private activity: ActivityPoller | null = null;
   private activityModel: ActivityModel = emptyActivity();
   private appliedFontSize = 0;
+  private soundPreferences: SoundPreferences = { enabled: true, volume: 100 };
+  private soundActivityPrimed = false;
 
   constructor(core: Core) {
     this.client = new RexClient(core);
@@ -246,6 +264,12 @@ export class App {
 
     this.keybar = new KeyBar(IDLE_KEY_HOST);
     this.keybarHost.append(this.keybar.root);
+
+    this.sounds = new SoundEngine({
+      preferences: () => this.soundPreferences,
+      onNeedsGesture: () => this.report('소리를 재생하려면 화면을 한 번 클릭하거나 키를 누르세요.'),
+    });
+    this.sounds.attach(window);
 
     this.bindClientEvents();
 
@@ -321,7 +345,11 @@ export class App {
         now: Date.now(),
       });
     });
-    this.client.onAlert((alert) => this.notify.notify(alert));
+    this.client.onAlert((alert) => {
+      // The center applies the pane's rules, mute and dedupe first; only what it actually
+      // posted makes a sound, so a silenced pane stays silent for both.
+      if (this.notify.notify(alert)) this.sounds.play(soundForAlert(alert.kind));
+    });
   }
 
   // -- connection ---------------------------------------------------------------------------
@@ -818,6 +846,7 @@ export class App {
   private startActivity(): void {
     this.activity?.stop();
     this.activityModel = emptyActivity();
+    this.soundActivityPrimed = false;
     const clock: ActivityClock = {
       now: () => Date.now(),
       setTimeout: (callback, delay) => window.setTimeout(callback, delay),
@@ -867,10 +896,43 @@ export class App {
   }
 
   private onActivityModel(model: ActivityModel): void {
+    const previous = this.activityModel;
     this.activityModel = model;
+    if (this.soundActivityPrimed) this.playActivitySounds(previous, model);
+    this.soundActivityPrimed = true;
     // A poll landing while a chrome menu is open must not rebuild the trigger under it.
     if (!this.menu.isOpen) this.renderChrome();
     this.renderActivityPanel();
+  }
+
+  /**
+   * A program that just started waiting, finished or failed on a pane the person is not
+   * looking at gets its tone, gated by the same per-pane rules the notification center uses.
+   */
+  private playActivitySounds(previous: ActivityModel, next: ActivityModel): void {
+    for (const block of Object.values(next.blocks)) {
+      const before = previous.blocks[block.blockId]?.state;
+      if (before === block.state) continue;
+      const kind = activityAlertKind(block.state);
+      const sound = soundForActivity(block.state);
+      if (kind === null || sound === null) continue;
+      // The first sight of a finished program is history, not news.
+      if (before === undefined && block.state === 'done') continue;
+      const pane = this.paneKey(block.blockId);
+      if (this.paneOnScreen(pane)) continue;
+      const rules = this.notify.paneState(pane);
+      if (rules.muted || !rules.kinds[kind]) continue;
+      this.sounds.play(sound);
+    }
+  }
+
+  /** True when the person is looking at this page and at `pane` in it. */
+  private paneOnScreen(pane: string): boolean {
+    if (typeof document === 'undefined') return false;
+    if (document.visibilityState !== 'visible') return false;
+    if (typeof document.hasFocus === 'function' && !document.hasFocus()) return false;
+    const state = this.focusedPaneState();
+    return state !== null && `${state.sessionId}/${state.windowId ?? ''}/${state.blockId}` === pane;
   }
 
   private toggleActivity(): void {
@@ -1316,6 +1378,10 @@ export class App {
     this.keybar.root.style.display = visible ? '' : 'none';
     this.keybar.setEnabled(visible);
     this.keybar.root.dataset.layout = values.keyboard.keyBarLayout;
+    this.soundPreferences = {
+      enabled: values.notifications.enabled && values.notifications.sounds,
+      volume: values.notifications.volume,
+    };
   }
 
   private openRemotesPanel(add = false, editId: string | null = null): void {
