@@ -55,6 +55,10 @@
   --v-handle: rgb(255 255 255 / 45%);
 
   /* Type: the board scale at the Medium size (tokens.ts: type, shellType, minText). */
+  --v-font-body: 16px;
+  --v-line-body: 19px;
+  --v-font-header: 15px;
+  --v-line-header: 18px;
   --v-font: 13px;
   --v-line: 15px;
   --v-font-micro: 11px;
@@ -77,6 +81,16 @@
   --v-s20: 20px;
   --v-s24: 24px;
 
+  /* Shell geometry at the Medium size (tokens.ts: sizes, Metrics.kt): the sidebar, a tab row, a
+     glass control, the toolbar and the tab strip. */
+  --v-sidebar: 320px;
+  --v-tab-row: 56px;
+  --v-tab-tile: 30px;
+  --v-row-min: 36px;
+  --v-control: 48px;
+  --v-field: 48px;
+  --v-toolbar-min: 72px;
+
   /* Radii (tokens.ts: radii). */
   --v-r-tile: 8px;
   --v-r-card: 16px;
@@ -84,6 +98,7 @@
   --v-r-badge: 11px;
   --v-r-pill: 24px;
   --v-r-overlay: 32px;
+  --v-r-capsule: 28px;
 
   /* Borders (tokens.ts: borders). */
   --v-edge: 1px;
@@ -174,9 +189,10 @@ button:focus-visible {
 
 #sidebar {
   display: flex;
+  flex: none;
   flex-direction: column;
-  width: 240px;
-  min-width: 200px;
+  width: var(--v-sidebar);
+  min-width: var(--v-sidebar);
   border-right: var(--v-edge) solid var(--v-divider);
   background: var(--v-sidebar);
   padding: var(--v-s12);
@@ -193,23 +209,34 @@ button:focus-visible {
   min-width: 0;
 }
 
+/* The shell's glass controls: a 48-high capsule carrying type.body. */
+#address,
+#connect-button,
+#sessions-head button,
+#toolbar button {
+  min-height: var(--v-control);
+  padding: 0 var(--v-s16);
+  font-size: var(--v-font-body);
+  line-height: var(--v-line-body);
+}
+
 #connect-button {
-  background: var(--v-accent-sidebar);
-  color: var(--v-on-accent);
-  border-color: transparent;
+  background: var(--v-glass);
+  color: var(--v-accent-sidebar);
+  border-color: var(--v-glass-edge);
   font-weight: var(--v-weight-semibold);
 }
 
 #connect-button:hover {
-  background: var(--v-accent-sidebar);
-  border-color: transparent;
+  background: var(--v-glass-selected);
+  border-color: var(--v-glass-selected);
   filter: brightness(1.08);
 }
 
 #connection {
   color: var(--v-secondary);
-  font-size: var(--v-font-section);
-  line-height: var(--v-line-section);
+  font-size: var(--v-font);
+  line-height: var(--v-line);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -227,16 +254,19 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--v-row-min);
   color: var(--v-secondary);
-  font-size: var(--v-font-section);
-  line-height: var(--v-line-section);
-  font-weight: var(--v-weight-bold);
+  font-size: var(--v-font-header);
+  line-height: var(--v-line-header);
+  font-weight: var(--v-weight-medium);
   text-transform: uppercase;
   letter-spacing: var(--v-tracking-eyebrow);
   margin-top: var(--v-s4);
 }
 
 #sessions-head button {
+  background: var(--v-glass-sidebar);
+  border-color: var(--v-glass-edge-sidebar);
   padding: 0 var(--v-s8);
   font-weight: var(--v-weight-regular);
   letter-spacing: normal;
@@ -250,18 +280,23 @@ button:focus-visible {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   scrollbar-width: thin;
   scrollbar-color: var(--v-glass-edge-sidebar) transparent;
 }
 
+/* A tab's row in the sidebar: 56 high, a capsule, 12 start / 6 end and 12 between its parts. */
 #sessions button {
   width: 100%;
-  padding: 4px var(--v-s12);
+  min-height: var(--v-tab-row);
+  padding: var(--v-s4) 6px var(--v-s4) var(--v-s12);
   text-align: left;
   background: transparent;
   border-color: transparent;
+  border-radius: var(--v-r-capsule);
   color: var(--v-text-sidebar);
+  font-size: var(--v-font-body);
+  line-height: var(--v-line-body);
   font-weight: var(--v-weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -284,8 +319,8 @@ button:focus-visible {
   align-items: center;
   gap: var(--v-s8);
   color: var(--v-secondary);
-  font-size: var(--v-font-micro);
-  line-height: var(--v-line-micro);
+  font-size: var(--v-font);
+  line-height: var(--v-line);
   border-top: var(--v-edge) solid var(--v-divider);
   padding-top: var(--v-s8);
 }
@@ -309,32 +344,38 @@ button:focus-visible {
 
 #tabs {
   display: flex;
+  align-items: center;
   gap: var(--v-s4);
-  padding: var(--v-s8) var(--v-s8) 0;
+  padding: 0 var(--v-s8);
   overflow-x: auto;
-  min-height: 34px;
+  min-height: var(--v-tab-tile);
   background: var(--v-chrome);
   scrollbar-width: thin;
   scrollbar-color: var(--v-glass-edge) transparent;
 }
 
 #tabs button {
-  border-radius: var(--v-r-tile) var(--v-r-tile) 0 0;
+  height: var(--v-tab-tile);
+  min-height: var(--v-tab-tile);
+  padding: 0 var(--v-s12);
+  border-radius: var(--v-r-tile);
   border-color: transparent;
-  background: transparent;
+  background: var(--v-glass);
   color: var(--v-secondary);
+  font-size: var(--v-font-body);
+  line-height: var(--v-line-body);
   font-weight: var(--v-weight-medium);
   white-space: nowrap;
 }
 
 #tabs button:hover {
-  background: var(--v-selected);
+  background: var(--v-glass-selected);
   border-color: transparent;
   color: var(--v-text);
 }
 
 #tabs button.active {
-  background: var(--v-selected);
+  background: var(--v-glass-selected);
   border-color: var(--v-divider);
   color: var(--v-text);
 }
@@ -342,8 +383,9 @@ button:focus-visible {
 #toolbar {
   display: flex;
   align-items: center;
-  gap: var(--v-s4);
-  padding: var(--v-s8);
+  gap: var(--v-s8);
+  min-height: var(--v-toolbar-min);
+  padding: 10px var(--v-s12) 6px var(--v-s12);
   background: var(--v-chrome);
   border-bottom: var(--v-edge) solid var(--v-divider);
 }
