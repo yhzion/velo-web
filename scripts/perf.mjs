@@ -1124,11 +1124,12 @@ async function main() {
   let chromeProc = null;
   let cdp = null;
   let page = null;
+  let preserveArtifacts = false;
 
   const cleanup = async () => {
     cdp?.close();
     await stopAll();
-    if (!options.keep) {
+    if (!options.keep && !preserveArtifacts) {
       try {
         fs.rmSync(tmpRoot, { recursive: true, force: true });
       } catch {
@@ -1287,20 +1288,23 @@ async function main() {
       fs.writeFileSync(path.resolve(options.json), `${JSON.stringify(report, null, 2)}\n`);
       console.error(`[perf] JSON written to ${path.resolve(options.json)}`);
     }
-    console.error(`[perf] artifacts: ${artifacts}`);
+    if (options.keep || options.out) console.error(`[perf] artifacts: ${artifacts}`);
 
     if (failed.length > 0) {
+      preserveArtifacts = true;
       try {
         const shot = await page.screenshot('perf-failure.png');
         console.error(`[perf] failure screenshot: ${shot}`);
       } catch {
         // The page may be gone; the JSON report is the primary evidence.
       }
+      console.error(`[perf] failure artifacts: ${artifacts}`);
       process.exitCode = 1;
     } else {
       process.exitCode = 0;
     }
   } catch (error) {
+    preserveArtifacts = true;
     console.error(`[perf] harness error: ${error instanceof Error ? error.message : String(error)}`);
     if (error instanceof Error && error.stack) console.error(error.stack.split('\n').slice(0, 8).join('\n'));
     if (page) {
@@ -1311,6 +1315,7 @@ async function main() {
         // best effort
       }
     }
+    console.error(`[perf] failure artifacts: ${artifacts}`);
     console.error(`[perf] dev server log:\n${logTail(devProc)}`);
     console.error(`[perf] Rex log:\n${logTail(rexProc)}`);
     console.error(`[perf] Chrome log:\n${logTail(chromeProc)}`);

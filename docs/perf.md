@@ -57,10 +57,11 @@ Prerequisites (the same assumptions as `scripts/e2e/run.mjs`):
   reused server's own checkout supplies it.
 
 ```sh
-# Table on stdout, JSON always written into the artifact directory.
+# Human table on stdout; the run's report goes to the artifact directory
+# (kept with --keep, or written durably with --out DIR).
 node scripts/perf.mjs
 
-# Also write the full report for a regression triage.
+# Write the full JSON report for a regression triage.
 node scripts/perf.mjs --json perf.json
 
 # Machine-readable only (progress still goes to stderr).
