@@ -137,6 +137,21 @@ chrome.ts가 index.html fixture에 마운트되지 않아 census 수치는 변�
 위 모듈 fixture 행과 PNG다. (13개 토큰 행이 `unimplemented`인 것은 `:root` 별칭 `--bg` 등이 하네스의
 색 추출 regex와 맞지 않는 기존 하네스 한계로, #71 표면 범위다.)
 
+### PWA 업데이트 배너 실측 (#105)
+
+`src/main.ts`가 프로덕션 빌드에서 `registerPwa()`를 호출하고, 대기 중인 서비스 워커가 있을 때
+`src/pwa.ts`의 `mountUpdateBanner()`가 하단 중앙에 띄운다. `docs/parity.md` §36(APK 업데이트 →
+PWA 서비스 워커 업데이트)의 웹 구현이라 Android에 픽셀 대응 행이 없다. 기준은 토큰·치수이며,
+`.velo-update-banner`는 대기 워커 `v2`를 붙인 dev 표면에서 1440×900으로 실측했다. 증거 PNG:
+`docs/visual/report/105/update-banner.png`.
+
+| element | selector | measured (web) | reference (Medium) | verdict | remaining |
+|---|---|---|---|---|---|
+| 업데이트 배너 표면 | `.velo-update-banner` | 404×50 @ 518,838 (하단 중앙, 12 px + safe-area), radius 8, padding 8/10/8/12, max-width `min(92vw,560)` | radii.tile 8, chrome.glass #25282F 채움, chrome.divider #2B2C30 테두리 | `match` | 폭은 내용에 맞춤, z는 최상위 status |
+| 배너 제목 | `.velo-update-banner strong` | 13 px / 600, chrome.text #F5F8FE | type.caption 13, chrome.text | `match` | — |
+| 배너 설명 | `.velo-update-banner span` | 12 px, chrome.secondary #8C8F94 | type.caption 13, chrome.secondary | `acceptable` | 오버레이 밀도로 13→12 한 단계 축소(Android 대응 행 없음) |
+| 배너 액션 | `.velo-update-banner button` | 업데이트 74×25, 나중에 62×25, pill 24, glass+glassEdge, 13 px | radii.pill 24, chrome.glass/glassEdge | `acceptable` | 높이 25 vs control 48 — 배너 안 조밀 버튼, 웹 전용 |
+
 
 ## 토큰 차이 (현재 웹 `src/style.css` vs Velo dark)
 
@@ -222,6 +237,7 @@ chrome.ts가 index.html fixture에 마운트되지 않아 census 수치는 변�
 | 설정 `.velo-settings*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | 리모트 목록 `.vr*` | 모듈 주입 CSS 구현, 앱 셸 미배선 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
 | 컨텍스트 메뉴 `.velo-menu*` | 모듈 주입 CSS 구현, 패널 메뉴(`.pane-menu`)와 별개 → `unimplemented` | 요소 id, 여는 경로, 캡처 | #70/#60 |
+| 업데이트 배너 `.velo-update-banner` | 프로덕션 빌드에서 `src/main.ts`가 마운트, 대기 워커가 없으면 `display:none` → fixture 미포함 | fixture 주입 경로·`INVENTORY` 행 | #105 |
 
 ## 요약
 
