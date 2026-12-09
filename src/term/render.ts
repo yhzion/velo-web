@@ -9,11 +9,18 @@
 //! A canvas the caller resized, a new metrics object, or a freshly loaded font
 //! invalidates the kept pixels. `drawFrameTo` renders the same frame into an offscreen
 //! canvas, and both paths honour the caller's device-pixel scale.
+//! Selected cells invert like Velo for Android (native/src/term/Renderer.zig): the ABI-2
+//! selected bit swaps the cell's fg/bg before its paint state is chosen, so a selected cell
+//! recolors or breaks a run instead of taking a tint.
 
 import type { Pane } from '../core/loader';
 
 const FONT_STACK = '"JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace';
 const CELL_BYTES = 24;
+/** Bit 16 of a cell's flags is the core's selected cell (ABI 2). */
+const FLAG_SELECTED = 0x10000;
+/** Android's faint alpha (Renderer.zig: `fg_a = 140`). */
+const FAINT_ALPHA = 140 / 255;
 
 export interface Metrics {
   cellW: number;
@@ -71,7 +78,11 @@ function css(color: number): string {
 export interface DrawOptions {
   /** Cursor blink phase: false hides a blinking cursor. */
   cursorShown: boolean;
-  selectionColor: string;
+  /**
+   * No longer painted: a selected cell inverts its own fg/bg instead of taking a tint.
+   * Kept for callers that still pass it until the integration issue drops it.
+   */
+  selectionColor?: string;
 }
 
 /** What the canvas already shows, kept per context. */
@@ -86,7 +97,7 @@ interface RenderCache {
   rows: number;
   defaultBg: number;
   defaultFg: number;
-  selectionColor: string;
+  selectionColor: string | undefined;
   fontEpoch: number;
   rowHash: Uint32Array;
   /** Per row: did its double underline paint a line below the cell box? */
@@ -104,7 +115,7 @@ const caches = new WeakMap<FrameContext, RenderCache>();
 interface Paint {
   font: string;
   style: string;
-  /** The colour `style` came from; -1 when it is a raw string such as the selection tint. */
+  /** The colour `style` came from. */
   color: number;
   alpha: number;
 }
@@ -114,13 +125,6 @@ function fillColor(ctx: FrameContext, paint: Paint, color: number): void {
   paint.color = color;
   paint.style = css(color);
   ctx.fillStyle = paint.style;
-}
-
-function fillRaw(ctx: FrameContext, paint: Paint, style: string): void {
-  if (paint.color === -1 && paint.style === style) return;
-  paint.color = -1;
-  paint.style = style;
-  ctx.fillStyle = style;
 }
 
 /** One row's cells, hashed so an unchanged row skips its pixels. Text is included: the
@@ -213,20 +217,21 @@ export function drawFrameTo(
     const rowY = row * cellH;
     for (let col = 0; col < cols; col++) {
       const base = row * cols * CELL_BYTES + col * CELL_BYTES;
-      const fg = view.getUint32(base, true);
-      const bg = view.getUint32(base + 4, true);
+      let fg = view.getUint32(base, true);
+      let bg = view.getUint32(base + 4, true);
       const flags = view.getUint32(base + 8, true);
       const span = view.getUint8(base + 12);
       const textOff = view.getUint32(base + 16, true);
       const textLen = view.getUint32(base + 20, true);
       const px = col * cellW;
       const wide = span === 2 ? 2 : 1;
+      if ((flags & FLAG_SELECTED) !== 0) {
+        const ink = fg;
+        fg = bg;
+        bg = ink;
+      }
       if (bg !== defaultBg) {
         fillColor(ctx, paint, bg);
-        ctx.fillRect(px, rowY, cellW * wide, cellH);
-      }
-      if ((flags & 0x10000) !== 0) {
-        fillRaw(ctx, paint, options.selectionColor);
         ctx.fillRect(px, rowY, cellW * wide, cellH);
       }
       if (span === 0 || textLen === 0) continue;
@@ -237,8 +242,8 @@ export function drawFrameTo(
       const font = fonts[(italic ? 2 : 0) + (bold ? 1 : 0)];
       if (paint.font !== font) { ctx.font = font; paint.font = font; }
       fillColor(ctx, paint, fg);
-      if ((flags & 4) !== 0 ? paint.alpha !== 0.55 : paint.alpha !== 1) {
-        paint.alpha = (flags & 4) !== 0 ? 0.55 : 1;
+      if ((flags & 4) !== 0 ? paint.alpha !== FAINT_ALPHA : paint.alpha !== 1) {
+        paint.alpha = (flags & 4) !== 0 ? FAINT_ALPHA : 1;
         ctx.globalAlpha = paint.alpha;
       }
       ctx.fillText(chars, px, rowY + metrics.baseline);
@@ -293,13 +298,13 @@ export function drawFrameTo(
       const flags = view.getUint32(base + 8, true);
       if ((flags & 32) !== 0) continue;
       if (((flags >>> 8) & 0x7) !== 3) continue;
-      fillColor(ctx, paint, view.getUint32(base, true));
+      fillColor(ctx, paint, view.getUint32(base + ((flags & FLAG_SELECTED) !== 0 ? 4 : 0), true));
       ctx.fillRect(col * cellW, y, cellW, 1);
     }
   };
 
-  /** A row's background and selection over a pixel band, as a full draw would paint them
-   *  after the row above. */
+  /** A row's (possibly inverted) background over a pixel band, as a full draw would paint
+   *  it after the row above. */
   const overlayBand = (row: number, y0: number, y1: number): void => {
     if (y0 >= y1) return;
     ctx.save();
@@ -309,16 +314,13 @@ export function drawFrameTo(
     const rowStart = row * cols * CELL_BYTES;
     for (let col = 0; col < cols; col++) {
       const base = rowStart + col * CELL_BYTES;
-      const bg = view.getUint32(base + 4, true);
+      let bg = view.getUint32(base + 4, true);
+      if ((view.getUint32(base + 8, true) & FLAG_SELECTED) !== 0) bg = view.getUint32(base, true);
       const span = view.getUint8(base + 12);
       const w = (span === 2 ? 2 : 1) * cellW;
       const px = col * cellW;
       if (bg !== defaultBg) {
         ctx.fillStyle = css(bg);
-        ctx.fillRect(px, row * cellH, w, cellH);
-      }
-      if ((view.getUint32(base + 8, true) & 0x10000) !== 0) {
-        ctx.fillStyle = options.selectionColor;
         ctx.fillRect(px, row * cellH, w, cellH);
       }
     }

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>render proof</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #808080; }
+  canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="c" width="384" height="256"></canvas>
+<script type="module">
+const CELLS = 8;
+const ROWS = 4;
+const CELL_W = 48;
+const CELL_H = 64;
+const DEFAULT_FG = 0xffffff;
+const DEFAULT_BG = 0x000000;
+const SELECTED = 0x10000;
+
+function buildFrame() {
+  const count = CELLS * ROWS;
+  const buffer = new ArrayBuffer(count * 24);
+  const view = new DataView(buffer);
+  const chunks = [];
+  let textBytes = 0;
+  const put = (col, row, { fg = DEFAULT_FG, bg = DEFAULT_BG, flags = 0, text = '', span = 1 }) => {
+    const base = (row * CELLS + col) * 24;
+    view.setUint32(base, fg, true);
+    view.setUint32(base + 4, bg, true);
+    view.setUint32(base + 8, flags, true);
+    view.setUint8(base + 12, span);
+    const encoded = new TextEncoder().encode(text);
+    view.setUint32(base + 16, textBytes, true);
+    view.setUint32(base + 20, encoded.length, true);
+    chunks.push(encoded);
+    textBytes += encoded.length;
+  };
+
+  // row 0: unselected defaults
+  put(0, 0, { text: 'AB' });
+  // row 1: same cells, selected -> fg/bg inverted
+  put(0, 1, { text: 'AB', flags: SELECTED });
+  // row 2: explicit colors, underline, faint, bold (unselected)
+  put(0, 2, { fg: 0xff453a, bg: 0x25282f, text: 'X' });
+  put(2, 2, { fg: 0x00ff00, flags: 1 << 8, text: 'U' });
+  put(4, 2, { fg: 0x7fa6f5, flags: 4, text: 'F' });
+  put(6, 2, { fg: 0xff9f0a, flags: 1, text: 'B' });
+  // row 3: the same row, selected -> each cell inverted
+  put(0, 3, { fg: 0xff453a, bg: 0x25282f, text: 'X', flags: SELECTED });
+  put(2, 3, { fg: 0x00ff00, flags: (1 << 8) | SELECTED, text: 'U' });
+  put(4, 3, { fg: 0x7fa6f5, flags: 4 | SELECTED, text: 'F' });
+  put(6, 3, { fg: 0xff9f0a, flags: 1 | SELECTED, text: 'B' });
+  for (let row = 1; row <= 3; row += 2) {
+    for (let col = 0; col < CELLS; col++) {
+      if ((row === 1 && col > 0) || (row === 3 && [1, 3, 5, 7].includes(col))) {
+        put(col, row, { flags: SELECTED });
+      }
+    }
+  }
+
+  const text = new Uint8Array(textBytes);
+  let at = 0;
+  for (const chunk of chunks) {
+    text.set(chunk, at);
+    at += chunk.length;
+  }
+  return {
+    summary: {
+      cols: CELLS, rows: ROWS,
+      cursorX: 0, cursorY: 0, cursorVisible: false, cursorBlink: false,
+      cursorShape: 0, cursorColor: 0, defaultFg: DEFAULT_FG, defaultBg: DEFAULT_BG,
+      textLen: textBytes, generation: 0n,
+    },
+    cells: { cols: CELLS, rows: ROWS, view, text },
+  };
+}
+
+// Serve this file from the repository root (vite dev server) so the absolute module path
+// resolves. The rows above are chosen to make every claim in proof.json a pixel sample.
+const mod = await import('/src/term/render.ts');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d', { alpha: false });
+const frame = buildFrame();
+const unselected = location.search.includes('unselected');
+if (unselected) {
+  for (let i = 0; i < CELLS * ROWS; i++) {
+    const at = i * 24 + 8;
+    frame.cells.view.setUint32(at, frame.cells.view.getUint32(at, true) & ~SELECTED, true);
+  }
+}
+mod.drawFrame(ctx, { frame: () => frame }, { cellW: CELL_W, cellH: CELL_H, fontPx: 40, baseline: 50 }, {
+  cursorShown: false,
+});
+document.title = unselected ? 'rendered:unselected' : 'rendered:selection-inversion';
+window.__proofReady = true;
+</script>
+</body>
+</html>
