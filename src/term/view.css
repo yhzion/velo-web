@@ -180,3 +180,42 @@ div.pane > .copy-hint[hidden],
 div.pane > .pane-menu[hidden] {
   display: none;
 }
+
+/* The selection's two grips: an 8 dp accent disc hung below its cell edge, with the stem the
+   Android pane draws from the edge into the knob (ui/SelectionHandles.kt, 8.dp radius; the
+   disc centres sit radius out and radius down, so the stem leaves at 45°). The pane hits a
+   grip within three radii; the knobs take no pointer events of their own. */
+div.pane > .selection-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #7fa6f5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+div.pane > .selection-handle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 2px;
+  background: #7fa6f5;
+  transform-origin: left center;
+}
+
+div.pane > .selection-handle.start::before {
+  transform: rotate(-45deg);
+}
+
+div.pane > .selection-handle.end::before {
+  transform: rotate(135deg);
+}
+
+div.pane > .selection-handle[hidden] {
+  display: none;
+}
